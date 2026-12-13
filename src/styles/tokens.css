@@ -1,0 +1,87 @@
+/*
+ * Design tokens from the Self Diagnostics design-system package
+ * (design-tokens.json, DTCG). Variable names follow the package's web code
+ * syntax (var(--primary), var(--border)...) so they match Figma.
+ */
+@font-face { font-family: 'Zain'; font-weight: 200; font-display: swap; src: url('../assets/fonts/Zain-ExtraLightV2.woff2') format('woff2'); }
+@font-face { font-family: 'Zain'; font-weight: 300; font-display: swap; src: url('../assets/fonts/Zain-LightV2.woff2') format('woff2'); }
+@font-face { font-family: 'Zain'; font-weight: 400 500; font-display: swap; src: url('../assets/fonts/Zain-RegularV2.woff2') format('woff2'); }
+@font-face { font-family: 'Zain'; font-weight: 600 700; font-display: swap; src: url('../assets/fonts/Zain-BoldV2.woff2') format('woff2'); }
+@font-face { font-family: 'Zain'; font-weight: 800; font-display: swap; src: url('../assets/fonts/Zain-ExtraBoldV2.woff2') format('woff2'); }
+@font-face { font-family: 'Zain'; font-weight: 900; font-display: swap; src: url('../assets/fonts/Zain-BlackV2.woff2') format('woff2'); }
+
+:root {
+  --background: #ffffff;
+  --foreground: #17334a;
+  --card: #ffffff;
+  --card-foreground: #17334a;
+  --popover: #ffffff;
+  --primary: #087f83;
+  --primary-hover: #066e72;
+  --primary-foreground: #ffffff;
+  --secondary: #edf5f4;
+  --secondary-foreground: #17334a;
+  --accent: #e5f4f1;
+  --accent-foreground: #17334a;
+  --muted: #f3f7f6;
+  --muted-foreground: #526a70;
+  --body: #405d63;
+  --border: #cbdad9;
+  --input: #cbdad9;
+  --ring: #236f9a;
+  --destructive: #a12b2b;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fdf0ec;
+  --warning: #df9e45;
+  --chart-1: #087f83;
+  --chart-2: #17334a;
+  --chart-3: #df9e45;
+  --chart-4: #3b9e91;
+  --chart-5: #a12b2b;
+
+  --font-sans: 'Zain', system-ui, sans-serif;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-button: 13px;
+  --radius-card: 15px;
+  --radius-dialog: 20px;
+
+  --action-height: 52px;
+  --shadow-panel: 0 4px 14px rgba(25, 63, 74, 0.06);
+  --shadow-dialog: 0 18px 48px rgba(23, 51, 74, 0.22);
+}
+
+/* Derived dark theme from tokens.json (not source-matched; opt in with data-theme="dark"). */
+[data-theme='dark'] {
+  --background: #101c22;
+  --foreground: #f3f8f7;
+  --card: #17272e;
+  --card-foreground: #f3f8f7;
+  --popover: #1a2c33;
+  --primary: #42b9b1;
+  --primary-hover: #5ecdc4;
+  --primary-foreground: #092b2c;
+  --secondary: #20343b;
+  --accent: #1b3a3b;
+  --muted: #1c2d34;
+  --muted-foreground: #b5c5c5;
+  --body: #d0dddc;
+  --border: #385057;
+  --input: #42575d;
+  --ring: #8cc6ea;
+  --destructive: #f2877e;
+  --destructive-soft: #3a2222;
+  --shadow-panel: none;
+}

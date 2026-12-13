@@ -1,3 +1,84 @@
 # Self Diagnostics Tool
 
-Guided self diagnostics for GSM, Fiber and 5G / 4G services, in English and Arabic.
+A mobile-first React app that guides customers through simple checks for
+**GSM** calls and messages, **Fiber** home internet and **5G / 4G** mobile
+internet, then reviews the service and suggests the next step (pay an
+invoice, request a site visit, or contact support). English and Arabic (RTL)
+are supported.
+
+The UI follows the Figma file (English, Arabic and Design System pages) and the
+Self Diagnostics design-system tokens (`design-tokens.json`, Zain font).
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5173  (add ?lang=ar for Arabic)
+npm test           # unit + component tests
+npm run build      # type-check and production build into dist/
+```
+
+By default every service uses **mock adapters**, so the app runs with no
+backend and keeps its "sample / demo" labels.
+
+## Built to connect to other systems
+
+The UI never calls an API directly. It talks to typed **service ports**, and
+each port has swappable adapters:
+
+| Port | What it covers | Systems it can front |
+| --- | --- | --- |
+| `CatalogService` | services, issue categories, issues, check steps | CMS, product catalog |
+| `DiagnosticsService` | runs the service-side review, streams progress, returns a result | OSS / fault management, outage map, network APIs |
+| `DeviceService` | router / ONT status, speed tests | router management (TR-069 / USP ACS), router vendor apps |
+| `BillingService` | open invoices, payments | BSS / billing, payment gateway |
+| `SupportService` | chat, call, branch, site-visit requests | CRM / ticketing, field service |
+| `EvidenceService` | optional photo / video uploads | object storage |
+
+Switch adapters with environment variables (see `.env.example`):
+
+```bash
+VITE_API_MODE=http
+VITE_API_BASE_URL=https://api.example.com/self-diagnostics/v1
+VITE_API_MODE_DEVICE=mock     # connect systems one at a time
+```
+
+Or build the services yourself in a host app, for example to pass the
+customer's token or a vendor SDK:
+
+```ts
+const services = createServices({
+  mode: 'http',
+  http: { baseUrl, getAccessToken: () => session.token },
+  overrides: { device: myRouterVendorAdapter },
+});
+```
+
+The HTTP contract is in [`docs/openapi.yaml`](docs/openapi.yaml) and the
+integration guide is in [`docs/integration.md`](docs/integration.md).
+
+## Project layout
+
+```
+src/
+  domain/types.ts          domain model shared by UI and adapters
+  services/ports.ts        service interfaces (the integration seam)
+  services/mock/           sample data + scenarios from the Figma result screens
+  services/http/           typed HttpClient and HTTP adapters
+  services/registry.ts     picks adapters from config / env
+  features/diagnostics/    flow reducer (journey logic) and hooks
+  content/catalog.ts       EN/AR seed catalog from Figma
+  i18n/                    UI copy (EN/AR), locale + RTL handling
+  ui/components.tsx        shared components (header, choice card, dialog…)
+  screens/                 one component per screen family
+  styles/                  tokens.css (design tokens) + app.css
+```
+
+## Step photos
+
+`public/media/` ships the two genuine fiber photos from the design-system
+package. The other step photos (`guide-airplane-mode.jpg`,
+`guide-selected-sim.jpg`, `guide-usual-call.jpg`, `guide-router-lights.jpg`,
+`guide-mobile-data.jpg`, `guide-another-place.jpg`) are in the Figma file;
+export them into `public/media/` with those names. Until then the step shows
+an icon illustration.

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$description": "Single source of truth for Self Diagnostics Tool visual tokens. Light mode maps to the current app; dark mode is a contrast-checked derived theme because the app source defines light mode only.",
+  "color": {
+    "$type": "color",
+    "light": {
+      "background": { "$value": "#ffffff" },
+      "foreground": { "$value": "#17334a" },
+      "card": { "$value": "#ffffff" },
+      "cardForeground": { "$value": "#17334a" },
+      "popover": { "$value": "#ffffff" },
+      "popoverForeground": { "$value": "#17334a" },
+      "primary": { "$value": "#087f83", "$description": "Zain teal used for the main action and selected states." },
+      "primaryForeground": { "$value": "#ffffff" },
+      "secondary": { "$value": "#edf5f4" },
+      "secondaryForeground": { "$value": "#17334a" },
+      "muted": { "$value": "#f3f7f6" },
+      "mutedForeground": { "$value": "#526a70" },
+      "accent": { "$value": "#e5f4f1" },
+      "accentForeground": { "$value": "#17334a" },
+      "destructive": { "$value": "#a12b2b" },
+      "destructiveForeground": { "$value": "#ffffff" },
+      "border": { "$value": "#cbdad9" },
+      "input": { "$value": "#cbdad9" },
+      "ring": { "$value": "#236f9a" },
+      "chart1": { "$value": "#087f83" },
+      "chart2": { "$value": "#17334a" },
+      "chart3": { "$value": "#df9e45" },
+      "chart4": { "$value": "#3b9e91" },
+      "chart5": { "$value": "#a12b2b" },
+      "sidebar": { "$value": "#f7faf9" },
+      "sidebarForeground": { "$value": "#17334a" },
+      "sidebarBorder": { "$value": "#dce7e6" },
+      "sidebarPrimary": { "$value": "#087f83" },
+      "sidebarPrimaryForeground": { "$value": "#ffffff" },
+      "sidebarAccent": { "$value": "#eaf5f3" },
+      "sidebarAccentForeground": { "$value": "#17334a" },
+      "sidebarRing": { "$value": "#236f9a" }
+    },
+    "dark": {
+      "background": { "$value": "#101c22", "$description": "Derived dark mode; the source app does not define a dark theme." },
+      "foreground": { "$value": "#f3f8f7" },
+      "card": { "$value": "#17272e" },
+      "cardForeground": { "$value": "#f3f8f7" },
+      "popover": { "$value": "#1a2b32" },
+      "popoverForeground": { "$value": "#f3f8f7" },
+      "primary": { "$value": "#42b9b1" },
+      "primaryForeground": { "$value": "#092c2c" },
+      "secondary": { "$value": "#20343b" },
+      "secondaryForeground": { "$value": "#e5f1ef" },
+      "muted": { "$value": "#1c2d34" },
+      "mutedForeground": { "$value": "#b5c5c5" },
+      "accent": { "$value": "#1b3a3b" },
+      "accentForeground": { "$value": "#c5f2e8" },
+      "destructive": { "$value": "#f08078" },
+      "destructiveForeground": { "$value": "#321010" },
+      "border": { "$value": "#385057" },
+      "input": { "$value": "#425b62" },
+      "ring": { "$value": "#83c7ef" },
+      "chart1": { "$value": "#42b9b1" },
+      "chart2": { "$value": "#8bb6d2" },
+      "chart3": { "$value": "#f0b967" },
+      "chart4": { "$value": "#70c7a5" },
+      "chart5": { "$value": "#f08078" },
+      "sidebar": { "$value": "#14242a" },
+      "sidebarForeground": { "$value": "#e5f1ef" },
+      "sidebarBorder": { "$value": "#30464d" },
+      "sidebarPrimary": { "$value": "#42b9b1" },
+      "sidebarPrimaryForeground": { "$value": "#092c2c" },
+      "sidebarAccent": { "$value": "#20383d" },
+      "sidebarAccentForeground": { "$value": "#e5f1ef" },
+      "sidebarRing": { "$value": "#83c7ef" }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "$type": "fontFamily",
+      "sans": { "$value": ["Zain", "sans-serif"], "$description": "The uploaded Zain family used across English and Arabic screens." },
+      "serif": { "$value": ["Georgia", "serif"], "$description": "Utility fallback only; the app does not use a serif face." },
+      "mono": { "$value": ["ui-monospace", "monospace"], "$description": "Utility fallback only; the app does not use a mono face." }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "base": { "$value": "0.75rem", "$description": "Base radius; cards use about 15–17px and dialog surfaces use 20px." }
+  },
+  "spacing": {
+    "$type": "dimension",
+    "base": { "$value": "0.25rem", "$description": "Four-pixel base rhythm, with 8/12/16/24px spacing used most often." }
+  }
+}

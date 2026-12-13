@@ -155,6 +155,7 @@ export const issues: Issue[] = [
 const airplane: CheckStep = {
   id: 'airplane-mode',
   image: media('guide-airplane-mode.jpg'),
+  imageAlt: { en: 'Phone quick settings with Airplane mode off', ar: 'إعدادات الهاتف السريعة ووضع الطيران مطفأ' },
   title: { en: 'Check Airplane mode', ar: 'تحقق من وضع الطيران' },
   detail: {
     en: 'Make sure Airplane mode is off. If it was on, turn it off and wait briefly for the phone to reconnect.',
@@ -169,6 +170,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
     {
       id: 'selected-sim',
       image: media('guide-selected-sim.jpg'),
+      imageAlt: { en: 'Phone settings showing two SIMs, the first one on', ar: 'إعدادات الهاتف تظهر شريحتين والأولى مفعّلة' },
       title: { en: 'Check the selected SIM', ar: 'تحقق من الشريحة المحددة' },
       detail: {
         en: 'If your phone has more than one SIM, check that the SIM for this service is enabled. Skip this if you are unsure; do not remove the SIM.',
@@ -178,6 +180,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
     {
       id: 'usual-call',
       image: media('guide-usual-call.jpg'),
+      imageAlt: { en: 'Person making a normal phone call at home', ar: 'شخص يجري مكالمة عادية في المنزل' },
       title: { en: 'Try one usual call', ar: 'جرّب إجراء مكالمة عادية' },
       detail: {
         en: 'If you test, call someone you know only if the call is included in your plan. Never use emergency numbers or a paid international or roaming call as a test.',
@@ -209,6 +212,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
     {
       id: 'router-lights',
       image: media('guide-router-lights.jpg'),
+      imageAlt: { en: 'Router with its status lights on', ar: 'راوتر ولمبات الحالة مضاءة' },
       title: { en: 'Look at the router lights', ar: 'تحقق من لمبات الراوتر' },
       detail: {
         en: 'Notice whether the power and internet lights are on, off, red, or blinking. A blinking light may be normal while the device connects.',
@@ -220,6 +224,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
     {
       id: 'mobile-data',
       image: media('guide-mobile-data.jpg'),
+      imageAlt: { en: 'Phone settings with Mobile Data switched on', ar: 'إعدادات الهاتف وبيانات الموبايل مفعّلة' },
       title: { en: 'Check Mobile Data', ar: 'تحقق من بيانات الموبايل' },
       detail: {
         en: 'Make sure Mobile Data is on for the SIM you use. If the setting is unfamiliar, leave it unchanged and ask for help.',
@@ -230,6 +235,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
     {
       id: 'another-place',
       image: media('guide-another-place.jpg'),
+      imageAlt: { en: 'Person by a window checking the signal bars', ar: 'شخص بجانب النافذة يتحقق من قوة الإشارة' },
       title: { en: 'Compare service in another place', ar: 'قارن الخدمة في مكان آخر' },
       detail: {
         en: 'If safe and convenient, try a place where your phone usually gets stronger signal. Do not travel just to perform this check.',

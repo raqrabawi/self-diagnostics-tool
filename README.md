@@ -82,9 +82,10 @@ src/
 
 ## Step photos
 
-`public/media/` ships the two genuine fiber photos from the design-system
-package. The other step photos (`guide-airplane-mode.jpg`,
-`guide-selected-sim.jpg`, `guide-usual-call.jpg`, `guide-router-lights.jpg`,
-`guide-mobile-data.jpg`, `guide-another-place.jpg`) are in the Figma file;
-export them into `public/media/` with those names. Until then the step shows
-an icon illustration.
+`public/media/` holds one photo per check step. The two fiber cable and
+router/modem photos come from the design-system package. The other six
+(`guide-airplane-mode.jpg`, `guide-selected-sim.jpg`, `guide-usual-call.jpg`,
+`guide-router-lights.jpg`, `guide-mobile-data.jpg`, `guide-another-place.jpg`)
+are AI-generated to match them. Swap in real photos by replacing the files
+with the same names. If an image fails to load, the step shows an icon
+illustration instead.

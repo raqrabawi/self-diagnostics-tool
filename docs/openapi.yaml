@@ -1,0 +1,229 @@
+openapi: 3.1.0
+info:
+  title: Self Diagnostics Tool API
+  version: 0.1.0
+  description: >
+    Contract used by the HTTP adapters in src/services/http. Schemas mirror
+    src/domain/types.ts. All text the customer sees is returned as
+    LocalizedText ({ en, ar }).
+servers:
+  - url: https://api.example.com/self-diagnostics/v1
+security:
+  - bearerAuth: []
+paths:
+  /catalog/services:
+    get:
+      summary: List services (GSM, Fiber, 5G / 4G)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ServiceOption' } } } } }
+  /catalog/services/{service}/categories:
+    get:
+      summary: List issue categories for a service
+      parameters: [{ $ref: '#/components/parameters/Service' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/IssueCategory' } } } } }
+  /catalog/services/{service}/categories/{categoryId}/issues:
+    get:
+      summary: List issues in a category
+      parameters:
+        - { $ref: '#/components/parameters/Service' }
+        - { name: categoryId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Issue' } } } } }
+  /catalog/issues/{issueId}:
+    get:
+      summary: Get one issue
+      parameters: [{ $ref: '#/components/parameters/IssueId' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Issue' } } } }
+  /catalog/issues/{issueId}/steps:
+    get:
+      summary: Check steps for an issue
+      parameters: [{ $ref: '#/components/parameters/IssueId' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/CheckStep' } } } } }
+  /diagnostics/runs:
+    post:
+      summary: Start a diagnostic run
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/DiagnosticRequest' } } }
+      responses:
+        '202': { description: Accepted, content: { application/json: { schema: { type: object, required: [runId], properties: { runId: { type: string } } } } } }
+  /diagnostics/runs/{runId}:
+    get:
+      summary: Poll a diagnostic run
+      parameters: [{ name: runId, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/RunStatus' } } } }
+  /devices/router/status:
+    get:
+      summary: Live router / ONT status (router management platform)
+      parameters: [{ name: subscriberId, in: query, schema: { type: string } }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/RouterStatus' } } } }
+  /devices/speed-tests:
+    post:
+      summary: Run a speed test from the customer's router
+      requestBody:
+        content: { application/json: { schema: { type: object, properties: { subscriberId: { type: string } } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SpeedSample' } } } }
+  /billing/invoices:
+    get:
+      summary: Open invoices for the customer
+      parameters:
+        - { name: service, in: query, schema: { $ref: '#/components/schemas/ServiceType' } }
+        - { name: subscriberId, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [open] } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Invoice' } } } } }
+  /billing/payments:
+    post:
+      summary: Pay invoices (may return a redirect to a hosted payment page)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PaymentRequest' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentReceipt' } } } }
+  /support/requests:
+    post:
+      summary: Create a support request (chat, call, branch, site visit)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SupportRequest' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/SupportTicket' } } } }
+  /evidence:
+    post:
+      summary: Upload optional photo / video evidence for a step
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [stepId, file], properties: { stepId: { type: string }, file: { type: string, format: binary } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/EvidenceUpload' } } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  parameters:
+    Service: { name: service, in: path, required: true, schema: { $ref: '#/components/schemas/ServiceType' } }
+    IssueId: { name: issueId, in: path, required: true, schema: { type: string } }
+  schemas:
+    ServiceType: { type: string, enum: [gsm, fiber, mobile] }
+    LocalizedText: { type: object, required: [en, ar], properties: { en: { type: string }, ar: { type: string } } }
+    IconName: { type: string, description: 'See IconName in src/domain/types.ts' }
+    Money: { type: object, required: [amount, currency], properties: { amount: { type: number }, currency: { type: string, enum: [JOD] } } }
+    ServiceOption:
+      type: object
+      required: [id, title, detail, icon]
+      properties: { id: { $ref: '#/components/schemas/ServiceType' }, title: { $ref: '#/components/schemas/LocalizedText' }, detail: { $ref: '#/components/schemas/LocalizedText' }, icon: { $ref: '#/components/schemas/IconName' } }
+    IssueCategory:
+      type: object
+      required: [id, service, title, icon]
+      properties: { id: { type: string }, service: { $ref: '#/components/schemas/ServiceType' }, title: { $ref: '#/components/schemas/LocalizedText' }, icon: { $ref: '#/components/schemas/IconName' } }
+    Issue:
+      type: object
+      required: [id, service, categoryId, title, detail, icon]
+      properties:
+        id: { type: string }
+        service: { $ref: '#/components/schemas/ServiceType' }
+        categoryId: { type: string }
+        group: { $ref: '#/components/schemas/LocalizedText' }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        detail: { $ref: '#/components/schemas/LocalizedText' }
+        icon: { $ref: '#/components/schemas/IconName' }
+        measuresSpeed: { type: boolean }
+    CheckStep:
+      type: object
+      required: [id, title, detail]
+      properties:
+        id: { type: string }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        detail: { $ref: '#/components/schemas/LocalizedText' }
+        image: { type: string, format: uri }
+        imageAlt: { $ref: '#/components/schemas/LocalizedText' }
+        videoUrl: { type: string, format: uri }
+    DiagnosticRequest:
+      type: object
+      required: [service, categoryId, issueId, completedStepIds, evidenceIds, locale]
+      properties:
+        service: { $ref: '#/components/schemas/ServiceType' }
+        categoryId: { type: string }
+        issueId: { type: string }
+        completedStepIds: { type: array, items: { type: string } }
+        evidenceIds: { type: array, items: { type: string } }
+        locale: { type: string, enum: [en, ar] }
+        subscriberId: { type: string }
+    ScanCheckId: { type: string, enum: [known-outage, account-status, network-registration, line-signal, connection-stability, device-status] }
+    SpeedSample:
+      type: object
+      required: [downloadMbps, uploadMbps, latencyMs, measured]
+      properties: { downloadMbps: { type: number }, uploadMbps: { type: number }, latencyMs: { type: number }, measured: { type: boolean } }
+    RunStatus:
+      type: object
+      required: [runId, status, percent, currentCheck]
+      properties:
+        runId: { type: string }
+        status: { type: string, enum: [running, completed, failed] }
+        percent: { type: integer, minimum: 0, maximum: 100 }
+        currentCheck: { $ref: '#/components/schemas/ScanCheckId' }
+        speed: { $ref: '#/components/schemas/SpeedSample' }
+        result: { $ref: '#/components/schemas/DiagnosticResult' }
+        error: { type: string }
+    DiagnosticResult:
+      type: object
+      required: [id, kind, service, issueId, kicker, title, description, actions, completedChecks, totalChecks]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [billing, network-issue, no-issue] }
+        service: { $ref: '#/components/schemas/ServiceType' }
+        issueId: { type: string }
+        kicker: { $ref: '#/components/schemas/LocalizedText' }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        description: { $ref: '#/components/schemas/LocalizedText' }
+        reference: { type: string }
+        billing: { type: object, properties: { pendingInvoices: { type: integer }, amountDue: { $ref: '#/components/schemas/Money' } } }
+        speed: { $ref: '#/components/schemas/SpeedSample' }
+        actions: { type: array, items: { type: string, enum: [pay-invoice, view-invoices, site-visit, contact, finish] } }
+        completedChecks: { type: integer }
+        totalChecks: { type: integer }
+    RouterStatus:
+      type: object
+      required: [online, lights]
+      properties:
+        online: { type: boolean }
+        opticalSignalDbm: { type: number }
+        connectedDevices: { type: integer }
+        lights: { type: object, properties: { power: { type: string, enum: ['on', 'off'] }, internet: { type: string, enum: ['on', 'off', red, blinking] } } }
+        firmware: { type: string }
+    Invoice:
+      type: object
+      required: [id, title, period, dueDate, amount, status]
+      properties:
+        id: { type: string }
+        title: { $ref: '#/components/schemas/LocalizedText' }
+        period: { $ref: '#/components/schemas/LocalizedText' }
+        dueDate: { type: string, format: date }
+        amount: { $ref: '#/components/schemas/Money' }
+        status: { type: string, enum: [past-due, due, paid] }
+    PaymentRequest:
+      type: object
+      required: [invoiceIds, method, amount]
+      properties: { invoiceIds: { type: array, items: { type: string } }, method: { type: string, enum: [card, wallet] }, amount: { $ref: '#/components/schemas/Money' } }
+    PaymentReceipt:
+      type: object
+      required: [id, status, amount]
+      properties: { id: { type: string }, status: { type: string, enum: [succeeded, pending, failed] }, amount: { $ref: '#/components/schemas/Money' }, redirectUrl: { type: string, format: uri } }
+    SupportRequest:
+      type: object
+      required: [channel, service]
+      properties: { channel: { type: string, enum: [chat, call, branches, visit] }, service: { $ref: '#/components/schemas/ServiceType' }, issueId: { type: string }, resultReference: { type: string } }
+    SupportTicket:
+      type: object
+      required: [id, channel]
+      properties: { id: { type: string }, channel: { type: string }, url: { type: string } }
+    EvidenceUpload:
+      type: object
+      required: [id, stepId, fileName, uploaded]
+      properties: { id: { type: string }, stepId: { type: string }, fileName: { type: string }, uploaded: { type: boolean } }

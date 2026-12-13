@@ -21,6 +21,12 @@ npm run build      # type-check and production build into dist/
 By default every service uses **mock adapters**, so the app runs with no
 backend and keeps its "sample / demo" labels.
 
+## Light and dark mode
+
+The header has a theme button next to the language switch. The first visit follows the device setting, the choice is then remembered, and `?theme=dark` or `?theme=light` forces one. Dark colors live in `src/styles/tokens.css` under `[data-theme='dark']`.
+
+Every screen passes WCAG AA contrast in both themes and both languages. To re-check after a color change, build, run `npx vite preview`, and run `node scripts/contrast-audit.cjs` (needs Playwright).
+
 ## Built to connect to other systems
 
 The UI never calls an API directly. It talks to typed **service ports**, and
@@ -76,9 +82,10 @@ src/
 
 ## Step photos
 
-`public/media/` ships the two genuine fiber photos from the design-system
-package. The other step photos (`guide-airplane-mode.jpg`,
-`guide-selected-sim.jpg`, `guide-usual-call.jpg`, `guide-router-lights.jpg`,
-`guide-mobile-data.jpg`, `guide-another-place.jpg`) are in the Figma file;
-export them into `public/media/` with those names. Until then the step shows
-an icon illustration.
+`public/media/` holds one photo per check step. The two fiber cable and
+router/modem photos come from the design-system package. The other six
+(`guide-airplane-mode.jpg`, `guide-selected-sim.jpg`, `guide-usual-call.jpg`,
+`guide-router-lights.jpg`, `guide-mobile-data.jpg`, `guide-another-place.jpg`)
+are AI-generated to match them. Swap in real photos by replacing the files
+with the same names. If an image fails to load, the step shows an icon
+illustration instead.

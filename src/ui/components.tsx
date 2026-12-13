@@ -11,6 +11,7 @@ import {
   Gauge,
   Globe,
   Lightbulb,
+  Moon,
   MessageSquare,
   MonitorSmartphone,
   Phone,
@@ -18,6 +19,7 @@ import {
   Router,
   ScanSearch,
   Signal,
+  Sun,
   Wifi,
   WifiOff,
   X,
@@ -25,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import type { IconName } from '@/domain/types';
+import { useTheme } from '@/theme/ThemeProvider';
 import { useI18n } from '@/i18n/I18nProvider';
 
 const ICONS: Record<IconName, LucideIcon> = {
@@ -87,6 +90,8 @@ export function AppHeader({
   onBack?: () => void;
 }) {
   const { t, locale, setLocale } = useI18n();
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
   return (
     <header className="app-header">
       <div className="app-header-row">
@@ -103,15 +108,26 @@ export function AppHeader({
             <strong>{t.appName}</strong>
           </div>
         )}
-        <button
-          type="button"
-          className="pill-button lang-toggle"
-          lang={locale === 'en' ? 'ar' : 'en'}
-          aria-label={t.switchLanguageLabel}
-          onClick={() => setLocale(locale === 'en' ? 'ar' : 'en')}
-        >
-          {t.switchLanguage}
-        </button>
+        <div className="header-tools">
+          <button
+            type="button"
+            className="pill-button icon-pill theme-toggle"
+            aria-label={isDark ? t.lightModeLabel : t.darkModeLabel}
+            title={isDark ? t.lightModeLabel : t.darkModeLabel}
+            onClick={toggleTheme}
+          >
+            {isDark ? <Sun size={18} strokeWidth={2} aria-hidden="true" /> : <Moon size={18} strokeWidth={2} aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            className="pill-button lang-toggle"
+            lang={locale === 'en' ? 'ar' : 'en'}
+            aria-label={t.switchLanguageLabel}
+            onClick={() => setLocale(locale === 'en' ? 'ar' : 'en')}
+          >
+            {t.switchLanguage}
+          </button>
+        </div>
       </div>
       {progress !== undefined && (
         <div className="segments" role="progressbar" aria-valuemin={1} aria-valuemax={6} aria-valuenow={progress}>

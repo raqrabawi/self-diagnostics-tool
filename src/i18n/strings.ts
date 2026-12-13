@@ -4,6 +4,8 @@ export const strings = {
     appName: 'Self Diagnostics Tool',
     switchLanguage: 'العربية',
     switchLanguageLabel: 'التبديل إلى العربية',
+    darkModeLabel: 'Switch to dark mode',
+    lightModeLabel: 'Switch to light mode',
     back: 'Back',
     previousStep: 'Previous step',
     // Service selection
@@ -131,6 +133,8 @@ export const strings = {
     appName: 'أداة التشخيص الذاتي',
     switchLanguage: 'English',
     switchLanguageLabel: 'Switch to English',
+    darkModeLabel: 'التبديل إلى الوضع الداكن',
+    lightModeLabel: 'التبديل إلى الوضع الفاتح',
     back: 'رجوع',
     previousStep: 'الخطوة السابقة',
     homeKicker: 'لنعمل معاً على حل المشكلة',

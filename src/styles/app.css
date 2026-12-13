@@ -124,7 +124,7 @@ p {
 }
 
 .lang-toggle {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .header-back {
@@ -133,7 +133,20 @@ p {
   padding-inline: 16px 20px;
 }
 
-.header-back + .lang-toggle {
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.icon-pill {
+  justify-content: center;
+  inline-size: 34px;
+  padding: 0;
+  color: var(--foreground);
+}
+
+.header-back + .header-tools {
   position: absolute;
   inset-inline-end: 22px;
 }
@@ -414,13 +427,13 @@ p {
 }
 
 .contact-tone-sky .choice-icon {
-  background: #eef3f7;
+  background: var(--tone-sky);
   color: var(--foreground);
 }
 
 .contact-tone-sage .choice-icon {
-  background: #eef5ee;
-  color: #2f6b45;
+  background: var(--tone-sage);
+  color: var(--tone-sage-foreground);
 }
 
 .contact-tone-teal .choice-icon {
@@ -629,7 +642,7 @@ p {
   display: grid;
   place-items: center;
   padding: 18px;
-  background: rgba(23, 51, 74, 0.35);
+  background: var(--overlay);
   backdrop-filter: blur(3px);
   animation: fade 0.15s ease;
 }
@@ -924,15 +937,15 @@ p {
 
 .result-billing,
 .result-network-issue {
-  border-color: #b8ddd6;
-  background: #eef8f5;
+  border-color: var(--success-border);
+  background: var(--success-soft);
 }
 
 .result-status {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;

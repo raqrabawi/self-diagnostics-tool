@@ -4,6 +4,7 @@ import { App } from './App';
 import { I18nProvider } from './i18n/I18nProvider';
 import { configFromEnv, createServices } from './services/registry';
 import { ServicesProvider } from './services/ServicesProvider';
+import { ThemeProvider } from './theme/ThemeProvider';
 import './styles/tokens.css';
 import './styles/app.css';
 
@@ -14,9 +15,11 @@ const services = createServices(configFromEnv());
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ServicesProvider services={services}>
-      <I18nProvider>
-        <App />
-      </I18nProvider>
+      <ThemeProvider>
+        <I18nProvider>
+          <App />
+        </I18nProvider>
+      </ThemeProvider>
     </ServicesProvider>
   </StrictMode>,
 );

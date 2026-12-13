@@ -19,8 +19,16 @@ const STORAGE_KEY = 'sdt.locale';
 function initialLocale(): Locale {
   const param = new URLSearchParams(window.location.search).get('lang');
   if (param === 'ar' || param === 'en') return param;
-  const saved = window.localStorage.getItem(STORAGE_KEY);
-  return saved === 'ar' ? 'ar' : 'en';
+  return readSaved() === 'ar' ? 'ar' : 'en';
+}
+
+// Storage can be missing or throw (private mode, sandboxed embeds).
+function readSaved(): string | null {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
 }
 
 export function I18nProvider({ children, locale: forced }: { children: ReactNode; locale?: Locale }) {
@@ -35,7 +43,11 @@ export function I18nProvider({ children, locale: forced }: { children: ReactNode
 
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);
-    window.localStorage.setItem(STORAGE_KEY, next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Language still switches for this visit.
+    }
   }, []);
 
   const value = useMemo<I18n>(() => {

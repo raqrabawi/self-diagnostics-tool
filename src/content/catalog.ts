@@ -4,6 +4,9 @@
  */
 import type { CheckStep, Issue, IssueCategory, ServiceOption, ServiceType } from '@/domain/types';
 
+/** Resolves a step photo in public/media, wherever the app is hosted. */
+const media = (file: string) => `${import.meta.env.BASE_URL}media/${file}`;
+
 export const services: ServiceOption[] = [
   {
     id: 'gsm',
@@ -151,7 +154,7 @@ export const issues: Issue[] = [
 
 const airplane: CheckStep = {
   id: 'airplane-mode',
-  image: '/media/guide-airplane-mode.jpg',
+  image: media('guide-airplane-mode.jpg'),
   title: { en: 'Check Airplane mode', ar: 'تحقق من وضع الطيران' },
   detail: {
     en: 'Make sure Airplane mode is off. If it was on, turn it off and wait briefly for the phone to reconnect.',
@@ -165,7 +168,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
     airplane,
     {
       id: 'selected-sim',
-      image: '/media/guide-selected-sim.jpg',
+      image: media('guide-selected-sim.jpg'),
       title: { en: 'Check the selected SIM', ar: 'تحقق من الشريحة المحددة' },
       detail: {
         en: 'If your phone has more than one SIM, check that the SIM for this service is enabled. Skip this if you are unsure; do not remove the SIM.',
@@ -174,7 +177,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
     },
     {
       id: 'usual-call',
-      image: '/media/guide-usual-call.jpg',
+      image: media('guide-usual-call.jpg'),
       title: { en: 'Try one usual call', ar: 'جرّب إجراء مكالمة عادية' },
       detail: {
         en: 'If you test, call someone you know only if the call is included in your plan. Never use emergency numbers or a paid international or roaming call as a test.',
@@ -185,7 +188,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
   fiber: [
     {
       id: 'router-modem',
-      image: '/media/guide-fiber-router-modem.jpg',
+      image: media('guide-fiber-router-modem.jpg'),
       imageAlt: { en: 'Fiber router connected to the modem', ar: 'راوتر الفايبر موصول بالمودم' },
       title: { en: 'Check the router and modem connection', ar: 'تحقق من توصيل الراوتر والمودم' },
       detail: {
@@ -195,7 +198,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
     },
     {
       id: 'visible-cables',
-      image: '/media/guide-fiber-cable.jpg',
+      image: media('guide-fiber-cable.jpg'),
       imageAlt: { en: 'Fiber cable running along the wall', ar: 'كابل الفايبر على الجدار' },
       title: { en: 'Look at visible cables only', ar: 'افحص كابل الفايبر الظاهر فقط' },
       detail: {
@@ -205,7 +208,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
     },
     {
       id: 'router-lights',
-      image: '/media/guide-router-lights.jpg',
+      image: media('guide-router-lights.jpg'),
       title: { en: 'Look at the router lights', ar: 'تحقق من لمبات الراوتر' },
       detail: {
         en: 'Notice whether the power and internet lights are on, off, red, or blinking. A blinking light may be normal while the device connects.',
@@ -216,7 +219,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
   mobile: [
     {
       id: 'mobile-data',
-      image: '/media/guide-mobile-data.jpg',
+      image: media('guide-mobile-data.jpg'),
       title: { en: 'Check Mobile Data', ar: 'تحقق من بيانات الموبايل' },
       detail: {
         en: 'Make sure Mobile Data is on for the SIM you use. If the setting is unfamiliar, leave it unchanged and ask for help.',
@@ -226,7 +229,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
     airplane,
     {
       id: 'another-place',
-      image: '/media/guide-another-place.jpg',
+      image: media('guide-another-place.jpg'),
       title: { en: 'Compare service in another place', ar: 'قارن الخدمة في مكان آخر' },
       detail: {
         en: 'If safe and convenient, try a place where your phone usually gets stronger signal. Do not travel just to perform this check.',

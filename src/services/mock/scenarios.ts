@@ -13,6 +13,8 @@ export interface Scenario {
   actions: DiagnosticResult['actions'];
   /** Which checks the scan cycles through. */
   checks: ScanCheckId[];
+  /** The check that found the cause, if any. */
+  flagged?: ScanCheckId;
 }
 
 const working = { en: 'Our service is working normally', ar: 'الشبكة تعمل بشكل طبيعي' };
@@ -26,6 +28,7 @@ const billing: Scenario = {
   description: { en: '', ar: '' },
   actions: ['pay-invoice', 'view-invoices', 'finish'],
   checks: ['account-status', 'known-outage'],
+  flagged: 'account-status',
 };
 
 const gsmNetwork: Scenario = {
@@ -39,6 +42,7 @@ const gsmNetwork: Scenario = {
   referencePrefix: 'GSM',
   actions: ['contact', 'finish'],
   checks: ['known-outage', 'network-registration'],
+  flagged: 'network-registration',
 };
 
 const gsmDevice: Scenario = {
@@ -64,6 +68,7 @@ const fiberLine: Scenario = {
   referencePrefix: 'FBR',
   actions: ['site-visit', 'contact', 'finish'],
   checks: ['known-outage', 'line-signal', 'device-status'],
+  flagged: 'line-signal',
 };
 
 const fiberRouterSide: Scenario = {
@@ -89,6 +94,7 @@ const mobileNetwork: Scenario = {
   referencePrefix: 'MOB',
   actions: ['contact', 'finish'],
   checks: ['known-outage', 'network-registration'],
+  flagged: 'network-registration',
 };
 
 const mobileLocation: Scenario = {

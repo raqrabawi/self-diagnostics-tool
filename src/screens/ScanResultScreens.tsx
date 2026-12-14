@@ -1,6 +1,6 @@
-import { CircleAlert, CircleCheck, Download, Gauge, ReceiptText, Timer, Upload, X } from 'lucide-react';
-import { useMemo } from 'react';
-import type { DiagnosticRequest, FollowUpAction } from '@/domain/types';
+import { Check, CircleAlert, CircleCheck, Copy, Download, Gauge, ReceiptText, Timer, Upload, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import type { DiagnosticRequest, DiagnosticResult, FollowUpAction, Locale } from '@/domain/types';
 import { useFlow, useSelection } from '@/features/diagnostics/FlowProvider';
 import { useDiagnosticRun } from '@/features/diagnostics/hooks';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -140,7 +140,7 @@ export function ScanScreen() {
 export function ResultScreen() {
   const { state, dispatch } = useFlow();
   const { isDemo, support } = useServices();
-  const { t, pick, money } = useI18n();
+  const { t, pick, locale } = useI18n();
   const { service, issue } = useSelection();
   const result = state.result;
   if (!result) return null;
@@ -169,6 +169,7 @@ export function ResultScreen() {
   };
 
   const primary = result.actions.filter((a) => a !== 'finish');
+  const checkedAt = result.completedAt ? formatTime(result.completedAt, locale) : undefined;
 
   return (
     <>
@@ -193,50 +194,107 @@ export function ResultScreen() {
         <p className="kicker">
           {isDemo ? t.resultKicker : t.resultKickerLive} · {service ? pick(service.title) : ''}
         </p>
-        <div className={`result-mark result-mark-${result.kind}`} aria-hidden="true">
-          <CircleCheck size={46} strokeWidth={2.2} />
-        </div>
-        <h1 className="result-heading">{isDemo ? t.reviewComplete : t.reviewCompleteLive}</h1>
 
-        <article className={`result-card result-${result.kind}`}>
-          <p className="result-status">
-            <StatusIcon size={18} aria-hidden="true" />
-            {pick(result.kicker)}
-          </p>
-          <h2>{pick(result.title)}</h2>
-          {pick(result.description) && <p className="result-description">{pick(result.description)}</p>}
-          <dl className="result-rows">
-            {result.billing && (
-              <div className="result-row emphasis">
-                <dt>{t.pendingInvoices(result.billing.pendingInvoices)}</dt>
-                <dd>
-                  <Ltr>{money(result.billing.amountDue)}</Ltr>
-                </dd>
-              </div>
-            )}
-            {result.reference && (
-              <div className="result-row">
-                <dt>{isDemo ? t.exampleReference : t.reference}</dt>
-                <dd>
-                  <Ltr>{result.reference}</Ltr>
-                </dd>
-              </div>
-            )}
-            {issue && (
-              <div className="result-row">
-                <dt>{t.selectedConcern}</dt>
-                <dd>{pick(issue.title)}</dd>
-              </div>
-            )}
-            <div className="result-row">
-              <dt>{t.checksComplete}</dt>
-              <dd>
-                <Ltr>
-                  {result.completedChecks} / {result.totalChecks}
-                </Ltr>
-              </dd>
+        <article className={`result-card verdict verdict-${result.kind}`} aria-labelledby="verdict-title">
+          <header className="verdict-head">
+            <p className="verdict-done">
+              <CircleCheck size={15} aria-hidden="true" />
+              <span>{isDemo ? t.reviewComplete : t.reviewCompleteLive}</span>
+              {checkedAt && (
+                <span className="verdict-time">
+                  · <Ltr>{checkedAt}</Ltr>
+                </span>
+              )}
+            </p>
+            <div className="verdict-badge" aria-hidden="true">
+              <StatusIcon size={30} strokeWidth={2.1} />
             </div>
-          </dl>
+            <p className="verdict-status">{pick(result.kicker)}</p>
+            <h1 id="verdict-title" className="verdict-title">
+              {pick(result.title)}
+            </h1>
+            {pick(result.description) && <p className="verdict-description">{pick(result.description)}</p>}
+          </header>
+
+          <div className="verdict-body">
+            {result.billing && <AmountDue billing={result.billing} />}
+            {result.reference && (
+              <ReferenceTicket label={isDemo ? t.exampleReference : t.reference} value={result.reference} />
+            )}
+            {result.speed && (
+              <dl className="verdict-speed" aria-label={isDemo || !result.speed.measured ? t.speedTitle : t.speedTitleLive}>
+                <div>
+                  <dt>
+                    <Download size={14} aria-hidden="true" />
+                    {t.download}
+                  </dt>
+                  <dd>
+                    <Ltr>{result.speed.downloadMbps}</Ltr>
+                    <small>Mbps</small>
+                  </dd>
+                </div>
+                <div>
+                  <dt>
+                    <Upload size={14} aria-hidden="true" />
+                    {t.upload}
+                  </dt>
+                  <dd>
+                    <Ltr>{result.speed.uploadMbps}</Ltr>
+                    <small>Mbps</small>
+                  </dd>
+                </div>
+                <div>
+                  <dt>
+                    <Timer size={14} aria-hidden="true" />
+                    {t.latency}
+                  </dt>
+                  <dd>
+                    <Ltr>{result.speed.latencyMs}</Ltr>
+                    <small>ms</small>
+                  </dd>
+                </div>
+              </dl>
+            )}
+
+            {!!result.checks?.length && (
+              <section className="verdict-checks" aria-labelledby="verdict-checks-title">
+                <h2 id="verdict-checks-title">{isDemo ? t.whatWeCheckedSample : t.whatWeChecked}</h2>
+                <ul>
+                  {result.checks.map((check) => (
+                    <li key={check.id} className={`check-${check.outcome}`}>
+                      <span className="check-icon" aria-hidden="true">
+                        {check.outcome === 'issue' ? <CircleAlert size={18} /> : <CircleCheck size={18} />}
+                      </span>
+                      <span className="check-name">{t.checks[check.id]}</span>
+                      <span className="check-pill">{check.outcome === 'issue' ? t.checkIssue : t.checkClear}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <dl className="verdict-meta">
+              {issue && (
+                <div>
+                  <dt>{t.selectedConcern.replace(/[:：]\s*$/, '')}</dt>
+                  <dd>{pick(issue.title)}</dd>
+                </div>
+              )}
+              <div>
+                <dt>{t.stepsDoneLabel}</dt>
+                <dd>
+                  <span className="steps-dots" aria-hidden="true">
+                    {Array.from({ length: Math.min(result.totalChecks, 8) }, (_, i) => (
+                      <i key={i} className={i < result.completedChecks ? 'on' : undefined} />
+                    ))}
+                  </span>
+                  <Ltr>
+                    {result.completedChecks} / {result.totalChecks}
+                  </Ltr>
+                </dd>
+              </div>
+            </dl>
+          </div>
         </article>
         {isDemo && result.kind === 'billing' && <p className="fine-print">{t.invoiceDisclaimer}</p>}
         {isDemo && <p className="fine-print">{t.resultDisclaimer}</p>}
@@ -251,4 +309,64 @@ function CountUp({ value, decimals }: { value: number; decimals?: number }) {
   const shown = useCountUp(value);
   const places = decimals ?? (String(value).split('.')[1] ?? '').length;
   return <span className="count-up">{shown.toFixed(places)}</span>;
+}
+
+/** The balance as the hero figure of a billing result; it counts up once, then rests on the exact amount. */
+function AmountDue({ billing }: { billing: NonNullable<DiagnosticResult['billing']> }) {
+  const { t, money } = useI18n();
+  const shown = useCountUp(billing.amountDue.amount);
+  return (
+    <div className="verdict-figure">
+      <span className="verdict-figure-label">{t.amountDue}</span>
+      <strong>
+        <Ltr>{money({ ...billing.amountDue, amount: shown })}</Ltr>
+      </strong>
+      <span className="verdict-chip">
+        <ReceiptText size={14} aria-hidden="true" />
+        {t.pendingInvoices(billing.pendingInvoices)}
+      </span>
+    </div>
+  );
+}
+
+/** Fault reference shown as a ticket stub, with a copy button for passing it to support. */
+function ReferenceTicket({ label, value }: { label: string; value: string }) {
+  const { t } = useI18n();
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const id = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(id);
+  }, [copied]);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+    } catch {
+      /* Clipboard blocked: the reference is still on screen to read out. */
+    }
+  };
+  return (
+    <div className="verdict-ticket">
+      <div>
+        <span className="verdict-ticket-label">{label}</span>
+        <strong>
+          <Ltr>{value}</Ltr>
+        </strong>
+        <small>{t.shareReference}</small>
+      </div>
+      <button type="button" className="ticket-copy" onClick={copy} aria-label={copied ? t.copied : t.copyReference}>
+        {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+      </button>
+      <span className="visually-hidden" aria-live="polite">
+        {copied ? t.copied : ''}
+      </span>
+    </div>
+  );
+}
+
+function formatTime(iso: string, locale: Locale): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB', { hour: '2-digit', minute: '2-digit' }).format(date);
 }

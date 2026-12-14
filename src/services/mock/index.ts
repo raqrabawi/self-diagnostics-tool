@@ -119,6 +119,8 @@ export function createMockDiagnostics(opts: MockOptions = {}): DiagnosticsServic
             ? { pendingInvoices: sampleInvoices.length, amountDue: { amount: total, currency: 'JOD' } }
             : undefined,
         speed: issue.measuresSpeed ? sampleSpeed : undefined,
+        checks: scenario.checks.map((id) => ({ id, outcome: id === scenario.flagged ? 'issue' : 'clear' })),
+        completedAt: new Date().toISOString(),
         actions: scenario.actions,
         completedChecks: request.completedStepIds.length,
         totalChecks: request.completedStepIds.length,

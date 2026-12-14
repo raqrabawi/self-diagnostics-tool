@@ -38,6 +38,19 @@
   /* Result cards for a found cause (billing, network). Derived; not in the package. */
   --success-soft: #eef8f5;
   --success-border: #b8ddd6;
+  /* Result verdict tones: solid badge (--tone), its icon (--tone-on), tinted header (--tone-soft), text on that tint (--tone-text). Derived. */
+  --verdict-ok: #087f83;
+  --verdict-ok-on: #ffffff;
+  --verdict-ok-soft: #e8f5f2;
+  --verdict-ok-text: #066e72;
+  --verdict-alert: #b42f2f;
+  --verdict-alert-on: #ffffff;
+  --verdict-alert-soft: #fcefeb;
+  --verdict-alert-text: #a12b2b;
+  --verdict-due: #a3610f;
+  --verdict-due-on: #ffffff;
+  --verdict-due-soft: #fdf3e3;
+  --verdict-due-text: #8a4f0a;
   /* Contact option icon tiles. */
   --tone-sky: #eef3f7;
   --tone-sage: #eef5ee;
@@ -107,6 +120,18 @@
   --primary-text: #5ecdc4;
   --success-soft: #15302f;
   --success-border: #2f5d58;
+  --verdict-ok: #42b9b1;
+  --verdict-ok-on: #092b2c;
+  --verdict-ok-soft: #173634;
+  --verdict-ok-text: #5ecdc4;
+  --verdict-alert: #f2877e;
+  --verdict-alert-on: #2a0d0b;
+  --verdict-alert-soft: #3a2222;
+  --verdict-alert-text: #f2877e;
+  --verdict-due: #f0b45e;
+  --verdict-due-on: #2a1206;
+  --verdict-due-soft: #33291a;
+  --verdict-due-text: #f0c27a;
   --tone-sky: #1d2f3b;
   --tone-sage: #1c3126;
   --tone-sage-foreground: #8fd3a6;

@@ -1111,7 +1111,419 @@ p {
   font-size: 15px;
 }
 
-/* ---------- Results ---------- */
+/* ---------- Results ----------
+ * One verdict card: a tinted header that states the outcome, then the evidence
+ * (amount, reference, speed, what was checked) and the context. No inner row
+ * borders; groups are separated by space and soft tiles.
+ */
+.verdict {
+  --tone: var(--verdict-ok);
+  --tone-on: var(--verdict-ok-on);
+  --tone-soft: var(--verdict-ok-soft);
+  --tone-text: var(--verdict-ok-text);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-dialog);
+  background: var(--card);
+  box-shadow: var(--shadow-panel);
+}
+
+.verdict-network-issue {
+  --tone: var(--verdict-alert);
+  --tone-on: var(--verdict-alert-on);
+  --tone-soft: var(--verdict-alert-soft);
+  --tone-text: var(--verdict-alert-text);
+}
+
+.verdict-billing {
+  --tone: var(--verdict-due);
+  --tone-on: var(--verdict-due-on);
+  --tone-soft: var(--verdict-due-soft);
+  --tone-text: var(--verdict-due-text);
+}
+
+.verdict-head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px 22px;
+  background: var(--tone-soft);
+}
+
+/* Signal rings radiating from the badge corner: a nod to the scan, purely decorative. */
+.verdict-head::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block-start: -70px;
+  inset-inline-end: -70px;
+  inline-size: 240px;
+  block-size: 240px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 22px, var(--tone) 22px 23px);
+  opacity: 0.14;
+  mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+  pointer-events: none;
+}
+
+.verdict-done {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-end: 8px;
+  color: var(--body);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.verdict-done svg {
+  color: var(--tone-text);
+  flex: none;
+}
+
+.verdict-time {
+  font-weight: 400;
+}
+
+.verdict-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 56px;
+  margin-block-end: 6px;
+  border-radius: 18px;
+  background: var(--tone);
+  color: var(--tone-on);
+  box-shadow: 0 10px 22px -12px var(--tone);
+}
+
+.verdict-status {
+  color: var(--tone-text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.verdict-title {
+  font-size: 24px;
+  line-height: 29px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.verdict-description {
+  margin-block-start: 2px;
+  color: var(--body);
+  line-height: 1.45;
+}
+
+.verdict-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 20px 20px;
+}
+
+/* Billing: the balance is the headline number. */
+.verdict-figure {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+}
+
+.verdict-figure-label {
+  color: var(--body);
+  font-size: 14px;
+}
+
+.verdict-figure strong {
+  color: var(--foreground);
+  font-size: 38px;
+  line-height: 44px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tone-soft);
+  color: var(--tone-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Reference: a ticket stub with punched notches on both sides. */
+.verdict-ticket {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-xl);
+  background: var(--muted);
+}
+
+.verdict-ticket::before,
+.verdict-ticket::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 16px;
+  block-size: 16px;
+  margin-block-start: -8px;
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.verdict-ticket::before {
+  inset-inline-start: -8px;
+}
+
+.verdict-ticket::after {
+  inset-inline-end: -8px;
+}
+
+.verdict-ticket > div {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-inline-size: 0;
+  padding-inline-start: 4px;
+}
+
+.verdict-ticket-label {
+  color: var(--body);
+  font-size: 13px;
+}
+
+.verdict-ticket strong {
+  color: var(--foreground);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict-ticket small {
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.ticket-copy {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  margin-inline-end: 4px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--primary-text);
+  box-shadow: var(--shadow-panel);
+  cursor: pointer;
+  transition: transform var(--motion-fast) var(--ease-out), background var(--motion-fast) var(--ease-out);
+}
+
+.ticket-copy:hover {
+  background: var(--accent);
+}
+
+.ticket-copy:active {
+  transform: scale(0.94);
+}
+
+.ticket-copy:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Speed readings as three compact tiles. */
+.verdict-speed {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+
+.verdict-speed > div {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+}
+
+.verdict-speed dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.verdict-speed dd {
+  display: grid;
+  justify-items: start;
+  margin: 0;
+  color: var(--foreground);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.verdict-speed small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* What was checked: a short timeline, the finding called out in the tone colour. */
+.verdict-checks h2 {
+  margin-block-end: 10px;
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.verdict-checks ul {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.verdict-checks ul::before {
+  content: '';
+  position: absolute;
+  inset-block: 18px;
+  inset-inline-start: 21px;
+  inline-size: 2px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.verdict-checks li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-lg);
+}
+
+.check-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--verdict-ok-text);
+}
+
+.check-name {
+  flex: 1;
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.check-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--verdict-ok-soft);
+  color: var(--verdict-ok-text);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.check-issue {
+  background: var(--tone-soft);
+}
+
+.check-issue .check-icon {
+  background: var(--tone);
+  color: var(--tone-on);
+}
+
+.check-issue .check-pill {
+  background: var(--tone);
+  color: var(--tone-on);
+}
+
+/* Context: what the visitor picked and how many steps they did. */
+.verdict-meta {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 8px;
+  margin: 0;
+}
+
+.verdict-meta > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+}
+
+.verdict-meta > div:only-child {
+  grid-column: 1 / -1;
+}
+
+.verdict-meta dt {
+  color: var(--body);
+  font-size: 13px;
+}
+
+.verdict-meta dd {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  color: var(--foreground);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.steps-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.steps-dots i {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.steps-dots i.on {
+  background: var(--primary);
+}
+
+/* Success mark (payment complete). */
 .result-mark {
   display: grid;
   place-items: center;
@@ -1121,87 +1533,6 @@ p {
   border-radius: 50%;
   background: var(--accent);
   color: var(--primary);
-}
-
-.result-heading {
-  font-size: 26px;
-  font-weight: 600;
-  text-align: center;
-}
-
-.result-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--muted);
-}
-
-.result-billing,
-.result-network-issue {
-  border-color: var(--success-border);
-  background: var(--success-soft);
-}
-
-.result-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--primary-text);
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.result-no-issue .result-status {
-  color: var(--body);
-}
-
-.result-card h2 {
-  font-size: 22px;
-  line-height: 27px;
-  font-weight: 700;
-}
-
-.result-description {
-  color: var(--body);
-}
-
-.result-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 6px 0 0;
-}
-
-.result-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-block: 8px;
-}
-
-.result-row dt {
-  color: var(--body);
-  font-size: 14px;
-}
-
-.result-row dd {
-  margin: 0;
-  font-weight: 700;
-  text-align: end;
-}
-
-.result-row.emphasis dt {
-  color: var(--foreground);
-  font-weight: 700;
-}
-
-.result-row.emphasis dd {
-  font-size: 20px;
 }
 
 /* ---------- Billing ---------- */
@@ -1793,7 +2124,97 @@ p {
   animation: rise var(--motion-slow) var(--ease-out) backwards;
 }
 
-/* Results: the mark springs in, its circle and tick draw, then the details follow. */
+/* Results: the card rises, the badge springs in and sends out a ring, then the evidence follows in order. */
+.result-card {
+  animation: rise var(--motion-base) var(--ease-out) backwards;
+}
+
+.verdict-badge {
+  animation: mark-in var(--motion-slow) var(--ease-spring) 0.08s backwards;
+}
+
+.verdict-badge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--tone);
+  border-radius: inherit;
+  opacity: 0;
+  animation: ring-out 0.6s var(--ease-out) 0.3s;
+}
+
+@keyframes mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-8deg);
+  }
+}
+
+@keyframes ring-out {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+.verdict-head::after {
+  animation: fade 0.8s var(--ease-out) 0.1s backwards;
+}
+
+.verdict-status,
+.verdict-title,
+.verdict-description {
+  animation: rise-sm var(--motion-base) var(--ease-out) backwards;
+}
+
+.verdict-status { animation-delay: 0.1s; }
+.verdict-title { animation-delay: 0.14s; }
+.verdict-description { animation-delay: 0.18s; }
+
+.verdict-body > * {
+  animation: rise-sm var(--motion-base) var(--ease-out) backwards;
+  animation-delay: calc(0.2s + var(--i, 0) * 60ms);
+}
+
+.verdict-body > :nth-child(2) { --i: 1; }
+.verdict-body > :nth-child(3) { --i: 2; }
+.verdict-body > :nth-child(n + 4) { --i: 3; }
+
+.verdict-checks li {
+  animation: check-in var(--motion-base) var(--ease-out) backwards;
+  animation-delay: calc(0.3s + var(--i, 0) * 70ms);
+}
+
+.verdict-checks li:nth-child(2) { --i: 1; }
+.verdict-checks li:nth-child(3) { --i: 2; }
+.verdict-checks li:nth-child(n + 4) { --i: 3; }
+
+@keyframes check-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-10px * var(--dir)));
+  }
+}
+
+.check-issue .check-icon {
+  animation: pop var(--motion-slow) var(--ease-spring) 0.5s backwards;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+.steps-dots i.on {
+  animation: pop var(--motion-base) var(--ease-spring) backwards;
+  animation-delay: 0.45s;
+}
+
 .result-mark {
   position: relative;
   animation: mark-in var(--motion-slow) var(--ease-spring) backwards;
@@ -1807,24 +2228,6 @@ p {
   border-radius: 50%;
   opacity: 0;
   animation: ring-out 0.6s var(--ease-out) 0.25s;
-}
-
-@keyframes mark-in {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-
-@keyframes ring-out {
-  from {
-    opacity: 0.5;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.35);
-  }
 }
 
 .result-mark svg circle {
@@ -1849,24 +2252,10 @@ p {
   }
 }
 
-.result-heading,
-.result-mark ~ .page-heading {
-  animation: rise var(--motion-base) var(--ease-out) 0.1s backwards;
-}
-
-.result-card,
+.result-mark ~ .page-heading,
 .result-mark ~ .summary-line {
-  animation: rise var(--motion-base) var(--ease-out) 0.15s backwards;
+  animation: rise var(--motion-base) var(--ease-out) 0.3s backwards;
 }
-
-.result-row {
-  animation: rise-sm var(--motion-base) var(--ease-out) backwards;
-  animation-delay: calc(0.2s + var(--i, 0) * var(--stagger));
-}
-
-.result-row:nth-child(2) { --i: 1; }
-.result-row:nth-child(3) { --i: 2; }
-.result-row:nth-child(n + 4) { --i: 3; }
 
 /* Dialogs rise in and settle; they fade back down on close. */
 .overlay {

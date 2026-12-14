@@ -104,6 +104,12 @@ export type ScanCheckId =
   | 'connection-stability'
   | 'device-status';
 
+export interface CheckResult {
+  id: ScanCheckId;
+  /** clear: nothing wrong found; issue: this check found the cause. */
+  outcome: 'clear' | 'issue';
+}
+
 export interface SpeedSample {
   downloadMbps: number;
   uploadMbps: number;
@@ -140,6 +146,10 @@ export interface DiagnosticResult {
   reference?: string;
   billing?: { pendingInvoices: number; amountDue: Money };
   speed?: SpeedSample;
+  /** What each check found, in the order they ran. Optional: the result card hides the list without it. */
+  checks?: CheckResult[];
+  /** When the review finished (ISO 8601). */
+  completedAt?: string;
   actions: FollowUpAction[];
   completedChecks: number;
   totalChecks: number;

@@ -6,6 +6,7 @@ import { useDiagnosticRun } from '@/features/diagnostics/hooks';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useServices } from '@/services/ServicesProvider';
 import { AppHeader, BackArrow, Button, ForwardArrow, Icon, Ltr, Page, PageHeading, ProgressBar } from '@/ui/components';
+import { useCountUp } from '@/ui/motion';
 
 export function ScanScreen() {
   const { state, dispatch } = useFlow();
@@ -52,10 +53,15 @@ export function ScanScreen() {
         <div className={`scan-visual scan-${kind}`} aria-hidden="true">
           <Icon name={kind} size={40} />
           <span className="scan-pulse" />
+          <span className="scan-pulse scan-pulse-late" />
         </div>
         <PageHeading center title={t.scanTitle[kind]} intro={isDemo ? t.scanIntro : t.scanIntroLive} />
 
-        <ProgressBar value={run.percent} label={isDemo ? t.scanProgress : t.scanProgressLive} />
+        <ProgressBar
+          value={run.percent}
+          active={!run.error && run.percent < 100}
+          label={isDemo ? t.scanProgress : t.scanProgressLive}
+        />
         <div className="scan-progress-line">
           <span>{isDemo ? t.scanProgress : t.scanProgressLive}</span>
           <strong>
@@ -94,7 +100,7 @@ export function ScanScreen() {
               </span>
               <strong>
                 <Ltr>
-                  {run.speed.downloadMbps.toFixed(2)}
+                  <CountUp value={run.speed.downloadMbps} decimals={2} />
                   <small> Mbps</small>
                 </Ltr>
               </strong>
@@ -107,7 +113,7 @@ export function ScanScreen() {
                 </span>
                 <strong>
                   <Ltr>
-                    {run.speed.uploadMbps} <small>Mbps</small>
+                    <CountUp value={run.speed.uploadMbps} /> <small>Mbps</small>
                   </Ltr>
                 </strong>
               </div>
@@ -118,7 +124,7 @@ export function ScanScreen() {
                 </span>
                 <strong>
                   <Ltr>
-                    {run.speed.latencyMs} <small>ms</small>
+                    <CountUp value={run.speed.latencyMs} /> <small>ms</small>
                   </Ltr>
                 </strong>
               </div>
@@ -187,7 +193,7 @@ export function ResultScreen() {
         <p className="kicker">
           {isDemo ? t.resultKicker : t.resultKickerLive} · {service ? pick(service.title) : ''}
         </p>
-        <div className="result-mark" aria-hidden="true">
+        <div className={`result-mark result-mark-${result.kind}`} aria-hidden="true">
           <CircleCheck size={46} strokeWidth={2.2} />
         </div>
         <h1 className="result-heading">{isDemo ? t.reviewComplete : t.reviewCompleteLive}</h1>
@@ -239,3 +245,10 @@ export function ResultScreen() {
   );
 }
 
+
+/** Speed figure that counts up when it arrives, ending on the exact value the service sent. */
+function CountUp({ value, decimals }: { value: number; decimals?: number }) {
+  const shown = useCountUp(value);
+  const places = decimals ?? (String(value).split('.')[1] ?? '').length;
+  return <span className="count-up">{shown.toFixed(places)}</span>;
+}

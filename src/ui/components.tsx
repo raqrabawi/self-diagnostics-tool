@@ -25,10 +25,11 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import type { IconName } from '@/domain/types';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useI18n } from '@/i18n/I18nProvider';
+import { MOTION, prefersReducedMotion, withViewTransition } from './motion';
 
 const ICONS: Record<IconName, LucideIcon> = {
   gsm: Radio,
@@ -57,11 +58,11 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
 
 /** Forward arrow that flips in RTL. */
 export function ForwardArrow({ size = 18 }: { size?: number }) {
-  return <ArrowRight size={size} className="mirror" aria-hidden="true" />;
+  return <ArrowRight size={size} className="mirror arrow-forward" aria-hidden="true" />;
 }
 
 export function BackArrow({ size = 16 }: { size?: number }) {
-  return <ArrowLeft size={size} className="mirror" aria-hidden="true" />;
+  return <ArrowLeft size={size} className="mirror arrow-back" aria-hidden="true" />;
 }
 
 type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'outline';
@@ -70,11 +71,24 @@ export function Button({
   variant = 'primary',
   size = 'md',
   className = '',
+  busy = false,
   children,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: 'sm' | 'md'; children: ReactNode }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: ButtonVariant;
+  size?: 'sm' | 'md';
+  /** Shows a spinner in the button while an action is in progress. */
+  busy?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <button type="button" className={`btn btn-${variant} btn-${size} ${className}`.trim()} {...props}>
+    <button
+      type="button"
+      className={`btn btn-${variant} btn-${size} ${busy ? 'is-busy' : ''} ${className}`.replace(/\s+/g, ' ').trim()}
+      aria-busy={busy || undefined}
+      {...props}
+    >
+      {busy && <span className="spinner btn-spinner" aria-hidden="true" />}
       {children}
     </button>
   );
@@ -114,16 +128,18 @@ export function AppHeader({
             className="pill-button icon-pill theme-toggle"
             aria-label={isDark ? t.lightModeLabel : t.darkModeLabel}
             title={isDark ? t.lightModeLabel : t.darkModeLabel}
-            onClick={toggleTheme}
+            onClick={() => withViewTransition(toggleTheme)}
           >
-            {isDark ? <Sun size={18} strokeWidth={2} aria-hidden="true" /> : <Moon size={18} strokeWidth={2} aria-hidden="true" />}
+            <span key={theme} className="theme-icon">
+              {isDark ? <Sun size={18} strokeWidth={2} aria-hidden="true" /> : <Moon size={18} strokeWidth={2} aria-hidden="true" />}
+            </span>
           </button>
           <button
             type="button"
             className="pill-button lang-toggle"
             lang={locale === 'en' ? 'ar' : 'en'}
             aria-label={t.switchLanguageLabel}
-            onClick={() => setLocale(locale === 'en' ? 'ar' : 'en')}
+            onClick={() => withViewTransition(() => setLocale(locale === 'en' ? 'ar' : 'en'))}
           >
             {t.switchLanguage}
           </button>
@@ -132,7 +148,7 @@ export function AppHeader({
       {progress !== undefined && (
         <div className="segments" role="progressbar" aria-valuemin={1} aria-valuemax={6} aria-valuenow={progress}>
           {Array.from({ length: 6 }, (_, i) => (
-            <span key={i} className={i < progress ? 'on' : ''} />
+            <span key={i} className={i < progress ? (i === progress - 1 ? 'on current' : 'on') : ''} />
           ))}
         </div>
       )}
@@ -235,6 +251,22 @@ export function Dialog({
   const { t } = useI18n();
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
+  // Stays mounted briefly after closing so it can animate out.
+  const [rendered, setRendered] = useState(open);
+  const closing = rendered && !open;
+
+  useEffect(() => {
+    if (open) {
+      setRendered(true);
+      return;
+    }
+    if (prefersReducedMotion()) {
+      setRendered(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setRendered(false), MOTION.fast);
+    return () => window.clearTimeout(timer);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -248,9 +280,12 @@ export function Dialog({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open && !rendered) return null;
   return (
-    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div
+      className={`overlay ${closing ? 'is-closing' : ''}`}
+      onMouseDown={(e) => !closing && e.target === e.currentTarget && onClose()}
+    >
       <section className={`dialog ${center ? 'center' : ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <button ref={closeRef} type="button" className="dialog-close" onClick={onClose} aria-label={t.close}>
           <X size={18} />
@@ -263,9 +298,11 @@ export function Dialog({
   );
 }
 
-export function ProgressBar({ value, label }: { value: number; label: string }) {
+export function ProgressBar({ value, label, active = false }: { value: number; label: string; active?: boolean }) {
   return (
-    <div className="bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
+    <div
+      className={`bar ${active ? 'is-active' : ''} ${value >= 100 ? 'is-full' : ''}`}
+      role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
       <span style={{ inlineSize: `${Math.max(0, Math.min(100, value))}%` }} />
     </div>
   );
@@ -287,8 +324,28 @@ export function Page({ children, actions }: { children: ReactNode; actions?: Rea
   );
 }
 
-export function Loading() {
+/**
+ * Loading state. With `rows`, shows shimmering placeholder cards shaped like
+ * the list that is on its way; the spoken status stays the same.
+ */
+export function Loading({ rows = 0 }: { rows?: number }) {
   const { t } = useI18n();
+  if (rows > 0) {
+    return (
+      <div className="skeleton-list" role="status">
+        <span className="visually-hidden">{t.loading}</span>
+        {Array.from({ length: rows }, (_, i) => (
+          <span key={i} className="skeleton-card" aria-hidden="true">
+            <span className="skeleton-icon" />
+            <span className="skeleton-lines">
+              <span />
+              <span />
+            </span>
+          </span>
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="loading" role="status">
       <span className="spinner" aria-hidden="true" />

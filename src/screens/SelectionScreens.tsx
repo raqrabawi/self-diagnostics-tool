@@ -30,7 +30,7 @@ export function ServiceScreen() {
       <AppHeader progress={1} />
       <Page>
         <PageHeading kicker={t.homeKicker} title={t.homeTitle} intro={t.homeIntro} />
-        {services.loading && !services.data && <Loading />}
+        {services.loading && !services.data && <Loading rows={3} />}
         {services.error ? <ErrorNote onRetry={services.reload} /> : null}
         <div className="choice-list" role="group" aria-label={t.homeTitle}>
           {services.data?.map((service) => (
@@ -62,7 +62,7 @@ export function CategoryScreen() {
       <AppHeader progress={2} />
       <Page actions={<BackButton />}>
         <PageHeading kicker={service ? pick(service.title) : undefined} title={t.categoryTitle} intro={t.chooseIntro} />
-        {categories.loading && !categories.data && <Loading />}
+        {categories.loading && !categories.data && <Loading rows={4} />}
         {categories.error ? <ErrorNote onRetry={categories.reload} /> : null}
         <div className="choice-list" role="group" aria-label={t.categoryTitle}>
           {categories.data?.map((category) => (
@@ -99,7 +99,7 @@ export function IssueScreen() {
       <Page actions={<BackButton />}>
         <Breadcrumb items={[service, category].filter(Boolean).map((x) => pick(x!.title))} />
         <PageHeading title={t.issueTitle} intro={t.chooseIntro} />
-        {issues.loading && !issues.data && <Loading />}
+        {issues.loading && !issues.data && <Loading rows={4} />}
         {issues.error ? <ErrorNote onRetry={issues.reload} /> : null}
         {groups.map(({ key, heading, items }) => (
           <Fragment key={key}>

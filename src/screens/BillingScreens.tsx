@@ -43,7 +43,7 @@ export function InvoicesScreen() {
           title={t.invoicesTitle}
           intro={isDemo ? t.invoicesIntro : t.invoicesIntroLive}
         />
-        {invoices.loading && !invoices.data && <Loading />}
+        {invoices.loading && !invoices.data && <Loading rows={2} />}
         {invoices.error ? <ErrorNote onRetry={invoices.reload} /> : null}
         <div className="invoice-list">
           {list.map((invoice) => (
@@ -159,7 +159,7 @@ export function PaymentScreen() {
       <Page
         actions={
           review ? (
-            <Button onClick={pay} disabled={paying || selected.length === 0}>
+            <Button onClick={pay} busy={paying} disabled={paying || selected.length === 0}>
               {t.pay} · <Ltr>{money(total)}</Ltr>
               <ForwardArrow />
             </Button>

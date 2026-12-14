@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import type { Screen } from '@/features/diagnostics/flow';
 import { FlowProvider, useFlow } from '@/features/diagnostics/FlowProvider';
 import { useI18n } from '@/i18n/I18nProvider';
 import { BillingScreens } from '@/screens';
@@ -5,6 +7,35 @@ import { ChecklistScreen } from '@/screens/ChecklistScreen';
 import { ContactScreen } from '@/screens/ContactScreen';
 import { ResultScreen, ScanScreen } from '@/screens/ScanResultScreens';
 import { CategoryScreen, IssueScreen, ServiceScreen } from '@/screens/SelectionScreens';
+import { useDirection, useEnterMotion } from '@/ui/motion';
+
+/** Journey order, used only to pick the slide direction between screens. */
+const ORDER: Screen[] = [
+  'service',
+  'category',
+  'issue',
+  'checklist',
+  'scan',
+  'result',
+  'invoices',
+  'payment',
+  'payment-review',
+  'payment-complete',
+  'contact',
+];
+
+/** Wraps the current screen and animates it in when the screen changes. */
+function AnimatedScreen() {
+  const { state } = useFlow();
+  const ref = useRef<HTMLDivElement>(null);
+  const direction = useDirection(ORDER.indexOf(state.screen));
+  useEnterMotion(ref, state.screen, direction);
+  return (
+    <div ref={ref} className="screen" data-screen={state.screen}>
+      <CurrentScreen />
+    </div>
+  );
+}
 
 function CurrentScreen() {
   const { state } = useFlow();
@@ -37,7 +68,7 @@ export function App() {
   return (
     <div className="app" dir={dir} lang={locale}>
       <FlowProvider>
-        <CurrentScreen />
+        <AnimatedScreen />
       </FlowProvider>
     </div>
   );

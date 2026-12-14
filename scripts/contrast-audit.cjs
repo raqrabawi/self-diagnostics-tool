@@ -60,6 +60,8 @@ const measure = () => {
     const errors = []; page.on('pageerror', (e) => errors.push(e.message));
     const snap = async (name) => {
       await page.waitForTimeout(250);
+      // Measure settled states: wait for entrance animations (not looping ones) to finish.
+      await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
       const items = await page.evaluate(measure);
       await page.screenshot({ path: `${OUT}/${theme}-${lang}-${name}.png`, fullPage: true });
       report.push({ theme, lang, screen: name, items });

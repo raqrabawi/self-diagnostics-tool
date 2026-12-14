@@ -20,6 +20,7 @@ import {
   PageHeading,
   ProgressBar,
 } from '@/ui/components';
+import { useDirection } from '@/ui/motion';
 
 export function ChecklistScreen() {
   const { catalog, evidence: evidenceService, isDemo } = useServices();
@@ -39,6 +40,7 @@ export function ChecklistScreen() {
   const stepDone = step ? state.completedStepIds.includes(step.id) : false;
   const evidence = step ? state.evidence[step.id] : undefined;
   const kind = state.service ?? 'gsm';
+  const stepDirection = useDirection(state.stepIndex);
 
   const closeHowTo = useCallback(() => setHowToOpen(false), []);
   const closeConfirm = useCallback(() => setConfirmOpen(false), []);
@@ -96,7 +98,11 @@ export function ChecklistScreen() {
           </div>
         )}
         {step && (
-          <article className="step-card" aria-labelledby={`step-${step.id}`}>
+          <article
+            key={step.id}
+            className={`step-card step-enter-${stepDirection}`}
+            aria-labelledby={`step-${step.id}`}
+          >
             <StepImage step={step} fallbackIcon={issue?.icon ?? 'phone'} />
             <div className="step-body">
               <button type="button" className="howto-link" onClick={() => setHowToOpen(true)}>
@@ -124,7 +130,7 @@ export function ChecklistScreen() {
                   onChange={(e) => onFile(e.target.files?.[0])}
                 />
                 <Button variant="outline" onClick={() => fileRef.current?.click()}>
-                  {evidence ? <Check size={18} aria-hidden="true" /> : <Camera size={18} aria-hidden="true" />}
+                  {evidence ? <Check size={18} className="pop-in" aria-hidden="true" /> : <Camera size={18} aria-hidden="true" />}
                   {evidence ? `${t.evidenceAdded} · ${evidence.fileName}` : t.evidenceButton}
                 </Button>
                 <p className="evidence-note">{isDemo ? t.evidenceLocalNote : t.evidenceUploadNote}</p>

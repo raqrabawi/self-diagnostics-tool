@@ -27,6 +27,12 @@ The header has a theme button next to the language switch. The first visit follo
 
 Every screen passes WCAG AA contrast in both themes and both languages. To re-check after a color change, build, run `npx vite preview`, and run `node scripts/contrast-audit.cjs` (needs Playwright).
 
+## Motion
+
+Animations are short and calm, and each one confirms something the person did: screens slide in from the side they come from (mirrored in Arabic), buttons and cards press and lift, the newest progress segment fills, lists arrive one card at a time, loading shows placeholder cards, check steps slide between each other, the scan bar carries a soft sheen, speed figures count up, the result mark draws its tick, and dialogs rise in and fade out. Theme and language switches cross-fade where the browser supports it.
+
+Timing and easing tokens are `--motion-*` and `--ease-*` in `src/styles/tokens.css`; the JS helpers are in `src/ui/motion.ts`. With **reduce motion** turned on in the device settings, every animation jumps to its end state. Motion lives only in the UI layer, so the service ports and adapters are untouched.
+
 ## Built to connect to other systems
 
 The UI never calls an API directly. It talks to typed **service ports**, and

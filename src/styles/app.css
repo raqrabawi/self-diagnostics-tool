@@ -1144,6 +1144,573 @@ p {
     center / 14px no-repeat;
 }
 
+/* ---------- Motion ----------
+ * Calm, short movement that confirms what the visitor did. Directional
+ * movement uses --dir (+1 LTR, -1 RTL) so it follows the reading direction.
+ * Everything here collapses to its end state under prefers-reduced-motion
+ * (see the block at the end of this file and src/ui/motion.ts).
+ */
+.app {
+  --dir: 1;
+}
+
+.app[dir='rtl'] {
+  --dir: -1;
+}
+
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes rise-sm {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+:focus-visible {
+  animation: focus-in var(--motion-fast) var(--ease-out);
+}
+
+@keyframes focus-in {
+  from {
+    outline-offset: 6px;
+  }
+}
+
+/* Arrows nudge toward where they lead. `translate` composes with the RTL mirror transform. */
+.arrow-forward,
+.arrow-back {
+  transition: translate var(--motion-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled) .arrow-forward,
+  .choice:hover .arrow-forward {
+    translate: calc(3px * var(--dir)) 0;
+  }
+
+  .btn:hover:not(:disabled) .arrow-back,
+  .header-back:hover .arrow-back {
+    translate: calc(-3px * var(--dir)) 0;
+  }
+}
+
+/* Buttons: press feedback, hover depth, busy spinner. */
+.btn {
+  transition:
+    background var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast),
+    box-shadow var(--motion-base) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out),
+    opacity var(--motion-fast);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: var(--motion-instant);
+}
+
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+.btn-spinner {
+  inline-size: 18px;
+  block-size: 18px;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-block-start-color: currentColor;
+}
+
+.btn.is-busy:disabled {
+  opacity: 0.8;
+}
+
+.pill-button,
+.dialog-close {
+  transition:
+    background var(--motion-fast),
+    border-color var(--motion-fast),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.pill-button:hover {
+  border-color: var(--primary);
+}
+
+.pill-button:active,
+.dialog-close:active {
+  transform: scale(0.92);
+  transition-duration: var(--motion-instant);
+}
+
+.dialog-close:hover {
+  background: var(--secondary);
+}
+
+.theme-icon {
+  display: grid;
+  animation: icon-swap var(--motion-slow) var(--ease-spring);
+}
+
+@keyframes icon-swap {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+}
+
+/* Header progress: the newest segment fills from the inline start. */
+.segments span {
+  position: relative;
+  overflow: hidden;
+}
+
+.segments span.current {
+  background: var(--secondary);
+}
+
+.segments span.current::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--primary);
+  transform-origin: left center;
+  animation: segment-fill var(--motion-slow) var(--ease-out) 120ms backwards;
+}
+
+[dir='rtl'] .segments span.current::after {
+  transform-origin: right center;
+}
+
+@keyframes segment-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Lists arrive one card after another. */
+.choice-list > *,
+.invoice-list > *,
+.method-list > * {
+  animation: rise var(--motion-base) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+:is(.choice-list, .invoice-list, .method-list) > :nth-child(2) { --i: 1; }
+:is(.choice-list, .invoice-list, .method-list) > :nth-child(3) { --i: 2; }
+:is(.choice-list, .invoice-list, .method-list) > :nth-child(4) { --i: 3; }
+:is(.choice-list, .invoice-list, .method-list) > :nth-child(5) { --i: 4; }
+:is(.choice-list, .invoice-list, .method-list) > :nth-child(6) { --i: 5; }
+:is(.choice-list, .invoice-list, .method-list) > :nth-child(n + 7) { --i: 6; }
+
+/* Choice cards: lift on hover, press on tap, icon pops when chosen. */
+.choice {
+  transition:
+    border-color var(--motion-fast),
+    background var(--motion-fast),
+    box-shadow var(--motion-base) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .choice:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+.choice:active {
+  transform: scale(0.985);
+  transition-duration: var(--motion-instant);
+}
+
+.choice-icon,
+.choice-end {
+  transition:
+    background var(--motion-base),
+    color var(--motion-base);
+}
+
+.choice.is-selected .choice-icon,
+.choice.is-selected .choice-end svg {
+  animation: pop var(--motion-slow) var(--ease-spring);
+}
+
+/* Payment method: radio fills with a small bounce. */
+.method {
+  transition:
+    border-color var(--motion-fast),
+    background var(--motion-fast),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.method:active:not(:disabled) {
+  transform: scale(0.985);
+  transition-duration: var(--motion-instant);
+}
+
+.radio {
+  transition:
+    border-color var(--motion-fast),
+    background-color var(--motion-fast);
+}
+
+.method.is-selected .radio {
+  animation: pop var(--motion-base) var(--ease-spring);
+}
+
+/* Loading: placeholder cards shaped like the list, shown only if loading takes a moment. */
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: rise-sm var(--motion-base) var(--ease-out) 150ms backwards;
+}
+
+.skeleton-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 74px;
+  padding: 14px 15px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+.skeleton-icon {
+  flex: none;
+  inline-size: 42px;
+  block-size: 42px;
+  border-radius: var(--radius-md);
+}
+
+.skeleton-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-lines span {
+  block-size: 12px;
+  border-radius: 6px;
+}
+
+.skeleton-lines span:last-child {
+  inline-size: 60%;
+}
+
+.skeleton-icon,
+.skeleton-lines span {
+  background: linear-gradient(90deg, var(--secondary) 30%, var(--muted) 50%, var(--secondary) 70%) 0 0 / 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+[dir='rtl'] :is(.skeleton-icon, .skeleton-lines span) {
+  animation-direction: reverse;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.loading {
+  animation: rise-sm var(--motion-base) var(--ease-out) 150ms backwards;
+}
+
+/* Notes and feedback. */
+.status-note {
+  animation: rise var(--motion-base) var(--ease-out) backwards;
+}
+
+.error-note {
+  animation: nudge 0.4s var(--ease-out);
+}
+
+@keyframes nudge {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.pop-in {
+  animation: pop var(--motion-slow) var(--ease-spring);
+}
+
+/* Checklist: each step slides in from the side it comes from. */
+.step-enter-forward,
+.step-enter-back {
+  animation: step-in var(--motion-base) var(--ease-out) backwards;
+}
+
+.step-enter-forward {
+  --from: calc(32px * var(--dir));
+}
+
+.step-enter-back {
+  --from: calc(-32px * var(--dir));
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+
+.step-image img {
+  animation: image-in var(--motion-slow) var(--ease-out);
+}
+
+@keyframes image-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+.step-done {
+  animation: rise-sm var(--motion-base) var(--ease-out);
+}
+
+.step-done svg {
+  animation: pop var(--motion-slow) var(--ease-spring);
+}
+
+.howto-link svg {
+  transition: transform var(--motion-fast) var(--ease-spring);
+}
+
+.howto-link:hover svg {
+  transform: scale(1.25);
+}
+
+.agreement {
+  transition:
+    border-color var(--motion-fast),
+    background var(--motion-fast);
+}
+
+.agreement:has(input:checked) {
+  border-color: var(--primary);
+}
+
+/* Progress bars glide; a soft sheen runs while a scan is working. */
+.bar span {
+  position: relative;
+  overflow: hidden;
+  transition: inline-size 0.45s var(--ease-out);
+}
+
+.bar.is-active span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  animation: sheen 1.5s ease-in-out infinite;
+}
+
+[dir='rtl'] .bar.is-active span::after {
+  animation-direction: reverse;
+}
+
+@keyframes sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Scan: breathing icon with two staggered rings. */
+.scan-visual svg {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.scan-pulse-late {
+  animation-delay: 0.9s;
+}
+
+.scan-activity strong {
+  animation: rise-sm var(--motion-base) var(--ease-out);
+}
+
+.scan-progress-line strong,
+.count-up {
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-test {
+  animation: rise var(--motion-slow) var(--ease-out) backwards;
+}
+
+/* Results: the mark springs in, its circle and tick draw, then the details follow. */
+.result-mark {
+  position: relative;
+  animation: mark-in var(--motion-slow) var(--ease-spring) 80ms backwards;
+}
+
+.result-mark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ring-out 0.9s var(--ease-out) 0.45s;
+}
+
+@keyframes mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes ring-out {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+.result-mark svg circle {
+  stroke-dasharray: 64;
+  animation: draw-circle 0.6s var(--ease-out) 0.2s backwards;
+}
+
+.result-mark svg path {
+  stroke-dasharray: 10;
+  animation: draw-tick 0.3s var(--ease-out) 0.65s backwards;
+}
+
+@keyframes draw-circle {
+  from {
+    stroke-dashoffset: 64;
+  }
+}
+
+@keyframes draw-tick {
+  from {
+    stroke-dashoffset: 10;
+  }
+}
+
+.result-heading,
+.result-mark ~ .page-heading {
+  animation: rise var(--motion-base) var(--ease-out) 0.3s backwards;
+}
+
+.result-card,
+.result-mark ~ .summary-line {
+  animation: rise var(--motion-slow) var(--ease-out) 0.4s backwards;
+}
+
+.result-row {
+  animation: rise-sm var(--motion-base) var(--ease-out) backwards;
+  animation-delay: calc(0.55s + var(--i, 0) * var(--stagger));
+}
+
+.result-row:nth-child(2) { --i: 1; }
+.result-row:nth-child(3) { --i: 2; }
+.result-row:nth-child(n + 4) { --i: 3; }
+
+/* Dialogs rise in and settle; they fade back down on close. */
+.overlay {
+  animation: fade var(--motion-base) var(--ease-out);
+}
+
+.dialog {
+  animation: dialog-in var(--motion-slow) var(--ease-spring);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+
+.overlay.is-closing {
+  pointer-events: none;
+  animation: fade-out var(--motion-fast) var(--ease-in) forwards;
+}
+
+.overlay.is-closing .dialog {
+  animation: dialog-out var(--motion-fast) var(--ease-in) forwards;
+}
+
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+.dialog-mark {
+  animation: pop var(--motion-slow) var(--ease-spring) 120ms backwards;
+}
+
+/* Theme and language switches cross-fade (View Transitions API, where supported). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-base);
+  animation-timing-function: var(--ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1151,5 +1718,21 @@ p {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
+  }
+
+  .choice:hover,
+  .choice:active,
+  .btn:active:not(:disabled),
+  .method:active:not(:disabled),
+  .pill-button:active,
+  .dialog-close:active {
+    transform: none;
+  }
+
+  .arrow-forward,
+  .arrow-back {
+    translate: none !important;
   }
 }

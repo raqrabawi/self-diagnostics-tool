@@ -146,6 +146,7 @@ components:
         image: { type: string, format: uri }
         imageAlt: { $ref: '#/components/schemas/LocalizedText' }
         videoUrl: { type: string, format: uri }
+        minutes: { type: number, description: Rough time the check takes }
     GuideStep:
       type: object
       required: [text]

@@ -1,4 +1,4 @@
-import { Camera, Check, CircleCheck, Info, Play } from 'lucide-react';
+import { Camera, Check, CircleCheck, Clock, Info, ListChecks, Play } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CheckStep, EvidenceUpload, IconName } from '@/domain/types';
 import { useFlow, useSelection } from '@/features/diagnostics/FlowProvider';
@@ -72,6 +72,7 @@ export function ChecklistScreen() {
   const total = list.length;
   const done = list.filter((s) => state.completedStepIds.includes(s.id)).length;
   const ready = total > 0 && done === total;
+  const currentId = list.find((s) => !state.completedStepIds.includes(s.id))?.id;
   const kind = state.service ?? 'gsm';
 
   const closeVideo = useCallback(() => setVideoStep(undefined), []);
@@ -127,7 +128,14 @@ export function ChecklistScreen() {
         {total > 0 && (
           <ol className="check-list">
             {list.map((step, i) => (
-              <CheckCard key={step.id} step={step} index={i} onVideo={() => setVideoStep(step)} />
+              <CheckCard
+                key={step.id}
+                step={step}
+                index={i}
+                total={total}
+                current={step.id === currentId}
+                onVideo={() => setVideoStep(step)}
+              />
             ))}
           </ol>
         )}
@@ -162,53 +170,91 @@ export function ChecklistScreen() {
   );
 }
 
-function CheckCard({ step, index, onVideo }: { step: CheckStep; index: number; onVideo: () => void }) {
+function CheckCard({
+  step,
+  index,
+  total,
+  current,
+  onVideo,
+}: {
+  step: CheckStep;
+  index: number;
+  total: number;
+  /** The first check that is not done yet. */
+  current: boolean;
+  onVideo: () => void;
+}) {
   const { state, dispatch } = useFlow();
   const { t, pick } = useI18n();
   const picker = useEvidencePicker(step);
   const done = state.completedStepIds.includes(step.id);
   const title = pick(step.title);
   const headingId = `check-title-${step.id}`;
+  const guideCount = step.guide?.length ?? 0;
 
   return (
-    <li id={`check-${step.id}`} className={`check-card ${done ? 'is-done' : ''}`} aria-labelledby={headingId}>
-      <div className="check-head">
-        <span className="check-index" aria-hidden="true">
-          {done ? <Check size={16} strokeWidth={3} className="pop-in" /> : index + 1}
-        </span>
-        <div className="check-text">
-          <h2 id={headingId}>
-            <span className="visually-hidden">{t.checkNumber(index + 1)}: </span>
-            {title}
-          </h2>
-          <p>{pick(step.summary ?? step.detail)}</p>
-        </div>
+    <li
+      id={`check-${step.id}`}
+      className={`check-step ${done ? 'is-done' : ''} ${current ? 'is-current' : ''}`.replace(/\s+/g, ' ').trim()}
+      aria-labelledby={headingId}
+      aria-current={current ? 'step' : undefined}
+    >
+      <div className="check-rail" aria-hidden="true">
+        <span className="check-index">{done ? <Check size={16} strokeWidth={3} className="pop-in" /> : index + 1}</span>
       </div>
-      {picker.input}
-      <div className="check-actions">
-        <CheckAction icon={<Play size={18} aria-hidden="true" />} label={t.actionVideo} check={title} onClick={onVideo} />
-        <CheckAction
-          className="check-action-details"
-          icon={<Info size={18} aria-hidden="true" />}
-          label={t.actionDetails}
-          check={title}
-          onClick={() => dispatch({ type: 'open-step-details', stepId: step.id })}
-        />
-        <CheckAction
-          className={picker.evidence ? 'is-added' : ''}
-          icon={picker.evidence ? <Check size={18} className="pop-in" aria-hidden="true" /> : <Camera size={18} aria-hidden="true" />}
-          label={picker.evidence ? t.actionMediaAdded : t.actionMedia}
-          check={title}
-          onClick={picker.open}
-        />
-        <CheckAction
+      <div className="check-card">
+        <p className="check-kicker">
+          <span>{t.stepOf(index + 1, total)}</span>
+          {done ? (
+            <span className="check-badge is-done">{t.actionIsDone}</span>
+          ) : current ? (
+            <span className="check-badge">{t.upNext}</span>
+          ) : null}
+        </p>
+        <h2 id={headingId}>{title}</h2>
+        <p className="check-detail">{pick(step.detail)}</p>
+        {(step.minutes || guideCount > 0) && (
+          <p className="check-meta">
+            {step.minutes ? (
+              <span>
+                <Clock size={14} aria-hidden="true" /> {t.aboutMinutes(step.minutes)}
+              </span>
+            ) : null}
+            {guideCount > 0 && (
+              <span>
+                <ListChecks size={14} aria-hidden="true" /> {t.guideCount(guideCount)}
+              </span>
+            )}
+          </p>
+        )}
+        {picker.input}
+        <div className="check-actions">
+          <CheckAction icon={<Play size={18} aria-hidden="true" />} label={t.actionVideo} check={title} onClick={onVideo} />
+          <CheckAction
+            className="check-action-details"
+            icon={<Info size={18} aria-hidden="true" />}
+            label={t.actionDetails}
+            check={title}
+            onClick={() => dispatch({ type: 'open-step-details', stepId: step.id })}
+          />
+          <CheckAction
+            className={picker.evidence ? 'is-added' : ''}
+            icon={picker.evidence ? <Check size={18} className="pop-in" aria-hidden="true" /> : <Camera size={18} aria-hidden="true" />}
+            label={picker.evidence ? t.actionMediaAdded : t.actionMedia}
+            check={title}
+            onClick={picker.open}
+          />
+        </div>
+        <button
+          type="button"
           className="check-action-done"
-          pressed={done}
-          icon={<CircleCheck size={18} aria-hidden="true" />}
-          label={done ? t.actionIsDone : t.actionDone}
-          check={title}
+          aria-pressed={done}
+          aria-label={t.actionLabel(done ? t.doneTapToUndo : t.markDone, title)}
           onClick={() => dispatch({ type: 'toggle-step', stepId: step.id })}
-        />
+        >
+          <CircleCheck size={20} aria-hidden="true" className={done ? 'pop-in' : ''} />
+          <span aria-hidden="true">{done ? t.doneTapToUndo : t.markDone}</span>
+        </button>
       </div>
     </li>
   );

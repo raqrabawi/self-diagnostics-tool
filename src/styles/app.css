@@ -536,16 +536,80 @@ p {
 .check-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Each check is a numbered step on a rail that joins them. */
+.check-step {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  column-gap: 10px;
+  padding-block-end: 14px;
+}
+
+.check-step:last-child {
+  padding-block-end: 0;
+}
+
+.check-rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.check-step:not(:last-child) .check-rail::after {
+  content: '';
+  position: absolute;
+  inset-block: 40px -14px;
+  inset-inline-start: calc(50% - 1px);
+  inline-size: 2px;
+  border-radius: 2px;
+  background: var(--border);
+  transition: background var(--motion-base);
+}
+
+.check-step.is-done:not(:last-child) .check-rail::after {
+  background: var(--primary);
+}
+
+.check-index {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  margin-block-start: 2px;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  background: var(--background);
+  color: var(--foreground);
+  font-weight: 700;
+  font-size: 16px;
+  transition:
+    background var(--motion-fast),
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+.is-current .check-index {
+  border-color: var(--primary);
+  color: var(--primary-text);
+  box-shadow: 0 0 0 4px var(--accent);
+}
+
+.is-done .check-index {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
 .check-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   padding: 14px;
   border: 1.5px solid var(--border);
   border-radius: var(--radius-card);
@@ -555,64 +619,71 @@ p {
     background var(--motion-fast);
 }
 
-.check-card.is-done {
+.is-current .check-card {
+  border-color: var(--primary);
+}
+
+.is-done .check-card {
   border-color: var(--success-border);
   background: var(--success-soft);
 }
 
-.check-head {
+.check-kicker {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.check-index {
-  flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: 30px;
-  block-size: 30px;
-  border: 1.5px solid var(--border);
-  border-radius: 50%;
-  background: var(--background);
-  color: var(--foreground);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 18px;
   font-weight: 700;
-  font-size: 15px;
-  transition:
-    background var(--motion-fast),
-    border-color var(--motion-fast);
 }
 
-.is-done .check-index {
-  border-color: var(--primary);
+.check-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--primary-text);
+  font-size: 12px;
+}
+
+.check-badge.is-done {
   background: var(--primary);
   color: var(--primary-foreground);
 }
 
-.check-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-inline-size: 0;
-  padding-block-start: 2px;
-}
-
-.check-text h2 {
+.check-card h2 {
   font-size: 18px;
   line-height: 24px;
   font-weight: 700;
 }
 
-.check-text p {
+.check-detail {
   color: var(--body);
   font-size: 15px;
-  line-height: 21px;
+  line-height: 22px;
+}
+
+.check-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.check-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .check-actions {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
+  margin-block-start: 2px;
 }
 
 .check-action {
@@ -665,14 +736,39 @@ p {
   border-color: var(--primary);
 }
 
-.check-action[aria-pressed='true'] {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--primary-foreground);
+.check-action-done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius-button);
+  background: var(--card);
+  color: var(--primary-text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast),
+    color var(--motion-fast),
+    transform var(--motion-instant);
 }
 
-.check-action[aria-pressed='true'] .check-action-icon {
-  color: inherit;
+.check-action-done:hover {
+  background: var(--accent);
+}
+
+.check-action-done:active {
+  transform: scale(0.98);
+}
+
+.check-action-done[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 
 .checks-status {
@@ -2015,19 +2111,19 @@ p {
 }
 
 /* Checks list: cards rise in one after another. */
-.check-card {
+.check-step {
   animation: rise-sm var(--motion-base) var(--ease-out) backwards;
 }
 
-.check-card:nth-child(2) {
+.check-step:nth-child(2) {
   animation-delay: var(--stagger);
 }
 
-.check-card:nth-child(3) {
+.check-step:nth-child(3) {
   animation-delay: calc(2 * var(--stagger));
 }
 
-.check-card:nth-child(n + 4) {
+.check-step:nth-child(n + 4) {
   animation-delay: calc(3 * var(--stagger));
 }
 

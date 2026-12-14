@@ -62,6 +62,8 @@ export interface CheckStep {
   imageAlt?: LocalizedText;
   /** How-to clip; falls back to the step photo when absent. */
   videoUrl?: string;
+  /** Rough time the check takes, in minutes. */
+  minutes?: number;
 }
 
 /** Icons are referenced by name so content can come from an API. */

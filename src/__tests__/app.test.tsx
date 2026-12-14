@@ -34,9 +34,13 @@ describe('App', () => {
     expect(screen.getByText('Look at the router lights')).toBeTruthy();
     expect(document.querySelectorAll('.check-card img')).toHaveLength(0);
     expect(screen.getByText('steps 0 / 3 done')).toBeTruthy();
+    // Numbered steps with a little more info.
+    expect(screen.getByText('Step 1 of 3')).toBeTruthy();
+    expect(screen.getByText('Up next')).toBeTruthy();
+    expect(screen.getAllByText('4 guided steps')).toHaveLength(3);
     const start = screen.getByRole('button', { name: /Start scan/ }) as HTMLButtonElement;
     expect(start.disabled).toBe(true);
-    for (const name of [/Mark done: Check the router/, /Mark done: Look at visible/, /Mark done: Look at the router/]) {
+    for (const name of [/Mark as done: Check the router/, /Mark as done: Look at visible/, /Mark as done: Look at the router/]) {
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name }));
       });
@@ -45,7 +49,7 @@ describe('App', () => {
     expect(start.disabled).toBe(false);
     // Tapping again undoes it.
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Done: Look at the router/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Done · tap to undo: Look at the router/ }));
     });
     expect(screen.getByText('steps 2 / 3 done')).toBeTruthy();
   });

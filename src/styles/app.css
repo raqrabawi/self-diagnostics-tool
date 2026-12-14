@@ -2254,7 +2254,7 @@ p {
 
 .result-mark ~ .page-heading,
 .result-mark ~ .summary-line {
-  animation: rise var(--motion-base) var(--ease-out) 0.3s backwards;
+  animation: rise var(--motion-base) var(--ease-out) 0.1s backwards;
 }
 
 /* Dialogs rise in and settle; they fade back down on close. */

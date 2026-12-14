@@ -1498,7 +1498,7 @@ p {
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(6px);
   }
 }
 
@@ -1637,7 +1637,7 @@ p {
   border-radius: inherit;
   background: var(--primary);
   transform-origin: left center;
-  animation: segment-fill var(--motion-slow) var(--ease-out) 120ms backwards;
+  animation: segment-fill var(--motion-slow) var(--ease-out) backwards;
 }
 
 [dir='rtl'] .segments span.current::after {
@@ -1726,7 +1726,7 @@ p {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  animation: rise-sm var(--motion-base) var(--ease-out) 150ms backwards;
+  animation: rise-sm var(--motion-base) var(--ease-out) 250ms backwards;
 }
 
 .skeleton-card {
@@ -1783,7 +1783,7 @@ p {
 }
 
 .loading {
-  animation: rise-sm var(--motion-base) var(--ease-out) 150ms backwards;
+  animation: rise-sm var(--motion-base) var(--ease-out) 250ms backwards;
 }
 
 /* Notes and feedback. */
@@ -1817,11 +1817,11 @@ p {
 }
 
 .step-enter-forward {
-  --from: calc(32px * var(--dir));
+  --from: calc(16px * var(--dir));
 }
 
 .step-enter-back {
-  --from: calc(-32px * var(--dir));
+  --from: calc(-16px * var(--dir));
 }
 
 @keyframes step-in {
@@ -2017,7 +2017,7 @@ p {
 
 .result-mark {
   position: relative;
-  animation: mark-in var(--motion-slow) var(--ease-spring) 80ms backwards;
+  animation: mark-in var(--motion-slow) var(--ease-spring) backwards;
 }
 
 .result-mark::before {
@@ -2027,17 +2027,17 @@ p {
   border: 2px solid var(--primary);
   border-radius: 50%;
   opacity: 0;
-  animation: ring-out 0.9s var(--ease-out) 0.45s;
+  animation: ring-out 0.6s var(--ease-out) 0.25s;
 }
 
 .result-mark svg circle {
   stroke-dasharray: 64;
-  animation: draw-circle 0.6s var(--ease-out) 0.2s backwards;
+  animation: draw-circle 0.4s var(--ease-out) 0.05s backwards;
 }
 
 .result-mark svg path {
   stroke-dasharray: 10;
-  animation: draw-tick 0.3s var(--ease-out) 0.65s backwards;
+  animation: draw-tick 0.2s var(--ease-out) 0.35s backwards;
 }
 
 @keyframes draw-circle {
@@ -2054,7 +2054,7 @@ p {
 
 .result-mark ~ .page-heading,
 .result-mark ~ .summary-line {
-  animation: rise var(--motion-base) var(--ease-out) 0.3s backwards;
+  animation: rise var(--motion-base) var(--ease-out) 0.1s backwards;
 }
 
 /* Dialogs rise in and settle; they fade back down on close. */
@@ -2090,7 +2090,7 @@ p {
 }
 
 .dialog-mark {
-  animation: pop var(--motion-slow) var(--ease-spring) 120ms backwards;
+  animation: pop var(--motion-slow) var(--ease-spring) 60ms backwards;
 }
 
 /* Theme and language switches cross-fade (View Transitions API, where supported). */
@@ -2098,6 +2098,20 @@ p {
 ::view-transition-new(root) {
   animation-duration: var(--motion-base);
   animation-timing-function: var(--ease-out);
+}
+
+/* Action buttons rise in one after another when a screen opens. */
+.action-bar > * {
+  animation: rise var(--motion-base) var(--ease-out) backwards;
+  animation-delay: 0ms;
+}
+
+.action-bar > :nth-child(2) {
+  animation-delay: var(--stagger);
+}
+
+.action-bar > :nth-child(n + 3) {
+  animation-delay: calc(2 * var(--stagger));
 }
 
 @media (prefers-reduced-motion: reduce) {

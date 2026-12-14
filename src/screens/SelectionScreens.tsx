@@ -18,12 +18,14 @@ import {
   Page,
   PageHeading,
 } from '@/ui/components';
+import { usePendingAction } from '@/ui/motion';
 
 export function ServiceScreen() {
   const { catalog, isDemo } = useServices();
   const { state, dispatch } = useFlow();
   const { t, pick } = useI18n();
   const services = useAsync(() => catalog.listServices(), [catalog]);
+  const tap = usePendingAction();
 
   return (
     <>
@@ -32,7 +34,7 @@ export function ServiceScreen() {
         <PageHeading kicker={t.homeKicker} title={t.homeTitle} intro={t.homeIntro} />
         {services.loading && !services.data && <Loading rows={3} />}
         {services.error ? <ErrorNote onRetry={services.reload} /> : null}
-        <div className="choice-list" role="group" aria-label={t.homeTitle}>
+        <div className={`choice-list ${tap.pending ? 'is-pending' : ''}`} role="group" aria-label={t.homeTitle}>
           {services.data?.map((service) => (
             <ChoiceCard
               key={service.id}
@@ -40,7 +42,8 @@ export function ServiceScreen() {
               detail={pick(service.detail)}
               icon={<Icon name={service.icon} />}
               selected={state.service === service.id}
-              onClick={() => dispatch({ type: 'select-service', service: service.id })}
+              busy={tap.pending === service.id}
+              onClick={() => tap.run(service.id, () => dispatch({ type: 'select-service', service: service.id }))}
             />
           ))}
         </div>
@@ -56,6 +59,7 @@ export function CategoryScreen() {
   const { t, pick } = useI18n();
   const { service } = useSelection();
   const categories = useAsync(() => catalog.listCategories(state.service!), [catalog, state.service]);
+  const tap = usePendingAction();
 
   return (
     <>
@@ -64,14 +68,15 @@ export function CategoryScreen() {
         <PageHeading kicker={service ? pick(service.title) : undefined} title={t.categoryTitle} intro={t.chooseIntro} />
         {categories.loading && !categories.data && <Loading rows={4} />}
         {categories.error ? <ErrorNote onRetry={categories.reload} /> : null}
-        <div className="choice-list" role="group" aria-label={t.categoryTitle}>
+        <div className={`choice-list ${tap.pending ? 'is-pending' : ''}`} role="group" aria-label={t.categoryTitle}>
           {categories.data?.map((category) => (
             <ChoiceCard
               key={category.id}
               title={pick(category.title)}
               icon={<Icon name={category.icon} />}
               selected={state.categoryId === category.id}
-              onClick={() => dispatch({ type: 'select-category', categoryId: category.id })}
+              busy={tap.pending === category.id}
+              onClick={() => tap.run(category.id, () => dispatch({ type: 'select-category', categoryId: category.id }))}
             />
           ))}
         </div>
@@ -90,6 +95,7 @@ export function IssueScreen() {
     () => catalog.listIssues(state.service!, state.categoryId!),
     [catalog, state.service, state.categoryId],
   );
+  const tap = usePendingAction();
 
   const groups = groupIssues(issues.data ?? []);
 
@@ -104,7 +110,7 @@ export function IssueScreen() {
         {groups.map(({ key, heading, items }) => (
           <Fragment key={key}>
             {heading && <h2 className="group-heading">{pick(heading)}</h2>}
-            <div className="choice-list" role="group" aria-label={heading ? pick(heading) : t.issueTitle}>
+            <div className={`choice-list ${tap.pending ? 'is-pending' : ''}`} role="group" aria-label={heading ? pick(heading) : t.issueTitle}>
               {items.map((issue) => (
                 <ChoiceCard
                   key={issue.id}
@@ -112,7 +118,8 @@ export function IssueScreen() {
                   detail={pick(issue.detail)}
                   icon={<Icon name={issue.icon} />}
                   selected={state.issueId === issue.id}
-                  onClick={() => dispatch({ type: 'select-issue', issueId: issue.id })}
+                  busy={tap.pending === issue.id}
+              onClick={() => tap.run(issue.id, () => dispatch({ type: 'select-issue', issueId: issue.id }))}
                 />
               ))}
             </div>

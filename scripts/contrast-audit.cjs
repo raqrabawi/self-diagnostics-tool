@@ -67,7 +67,7 @@ const measure = () => {
       report.push({ theme, lang, screen: name, items });
     };
     const go = async (q) => { await page.goto(`${BASE}?lang=${lang}&theme=${theme}`); await page.waitForSelector('.app'); };
-    const click = async (name) => { await page.getByRole('button', { name }).first().click(); await page.waitForTimeout(150); };
+    const click = async (name) => { await page.getByRole('button', { name }).first().click(); await page.waitForTimeout(150); await page.waitForFunction(() => !document.querySelector('[aria-busy=true]')); };
     const L = (en, ar) => (lang === 'en' ? en : ar);
     const toResult = async (svc, cat, issue, tag) => {
       await go(); await click(svc); await click(cat); await click(issue);

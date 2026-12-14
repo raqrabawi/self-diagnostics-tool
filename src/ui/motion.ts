@@ -108,3 +108,27 @@ export function withViewTransition(update: () => void) {
   }
   doc.startViewTransition(() => flushSync(update));
 }
+
+/**
+ * Tap feedback for choices that move the journey on: the tapped item shows a
+ * short loading state, then the action runs. Extra taps while one is pending
+ * are ignored. With reduced motion the action runs at once.
+ */
+export function usePendingAction(delay = 450) {
+  const [pending, setPending] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const run = (id: string, action: () => void) => {
+    if (pending) return;
+    if (prefersReducedMotion()) {
+      action();
+      return;
+    }
+    setPending(id);
+    timer.current = window.setTimeout(() => {
+      setPending(null);
+      action();
+    }, delay);
+  };
+  return { pending, run };
+}

@@ -36,6 +36,14 @@ describe('App', () => {
     expect(screen.getByText('steps 1 / 3 done')).toBeTruthy();
   });
 
+  it('shows a loading state on the tapped choice before moving on', async () => {
+    renderApp();
+    const fiber = await screen.findByRole('button', { name: /Fiber/ });
+    fireEvent.click(fiber);
+    expect(fiber.getAttribute('aria-busy')).toBe('true');
+    expect(await screen.findByRole('button', { name: /Internet connection/ })).toBeTruthy();
+  });
+
   it('toggles dark mode from the header', async () => {
     renderApp();
     expect(document.documentElement.dataset.theme).toBe('light');

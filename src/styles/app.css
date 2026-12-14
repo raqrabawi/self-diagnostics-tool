@@ -1711,6 +1711,76 @@ p {
   animation-timing-function: var(--ease-out);
 }
 
+/* Tapped choice: border sweeps from the reading start while the next screen loads; the rest step back. */
+.choice {
+  position: relative;
+  overflow: hidden;
+}
+
+.choice.is-busy {
+  border-color: var(--primary);
+  background: var(--accent);
+  transform: scale(0.99);
+}
+
+.choice.is-busy::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  background: var(--primary);
+  transform-origin: left center;
+  animation: choice-load 450ms var(--ease-out) both;
+}
+
+[dir='rtl'] .choice.is-busy::after {
+  transform-origin: right center;
+}
+
+@keyframes choice-load {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.choice.is-busy .choice-icon {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.choice.is-busy .choice-end {
+  background: transparent;
+}
+
+.choice-spinner {
+  inline-size: 18px;
+  block-size: 18px;
+  border-width: 2px;
+  border-color: var(--secondary);
+  border-block-start-color: var(--primary);
+}
+
+.choice-list.is-pending .choice:not(.is-busy) {
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity var(--motion-base);
+}
+
+/* Action buttons rise in one after another when a screen opens. */
+.action-bar > * {
+  animation: rise var(--motion-base) var(--ease-out) backwards;
+  animation-delay: 120ms;
+}
+
+.action-bar > :nth-child(2) {
+  animation-delay: calc(120ms + var(--stagger));
+}
+
+.action-bar > :nth-child(n + 3) {
+  animation-delay: calc(120ms + 2 * var(--stagger));
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

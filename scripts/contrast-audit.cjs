@@ -80,7 +80,7 @@ const measure = () => {
           await snap('step-details');
           await page.locator('.action-bar button').first().click(); await page.waitForTimeout(150);
         } else {
-          await page.locator('.check-action-done').nth(i).click(); await page.waitForTimeout(60);
+          await page.locator('.check-action-done').first().click(); await page.waitForTimeout(60);
         }
       }
       if (tag === 'billing') await snap('checklist-done');

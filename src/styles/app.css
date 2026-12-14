@@ -1926,11 +1926,11 @@ p {
 
 /* Results: the card rises, the badge springs in and sends out a ring, then the evidence follows in order. */
 .result-card {
-  animation: rise var(--motion-slow) var(--ease-out) 0.05s backwards;
+  animation: rise var(--motion-base) var(--ease-out) backwards;
 }
 
 .verdict-badge {
-  animation: mark-in var(--motion-slow) var(--ease-spring) 0.2s backwards;
+  animation: mark-in var(--motion-slow) var(--ease-spring) 0.08s backwards;
 }
 
 .verdict-badge::before {
@@ -1940,7 +1940,7 @@ p {
   border: 2px solid var(--tone);
   border-radius: inherit;
   opacity: 0;
-  animation: ring-out 0.9s var(--ease-out) 0.55s;
+  animation: ring-out 0.6s var(--ease-out) 0.3s;
 }
 
 @keyframes mark-in {
@@ -1962,7 +1962,7 @@ p {
 }
 
 .verdict-head::after {
-  animation: fade 1.2s var(--ease-out) 0.3s backwards;
+  animation: fade 0.8s var(--ease-out) 0.1s backwards;
 }
 
 .verdict-status,
@@ -1971,13 +1971,13 @@ p {
   animation: rise-sm var(--motion-base) var(--ease-out) backwards;
 }
 
-.verdict-status { animation-delay: 0.3s; }
-.verdict-title { animation-delay: 0.36s; }
-.verdict-description { animation-delay: 0.42s; }
+.verdict-status { animation-delay: 0.1s; }
+.verdict-title { animation-delay: 0.14s; }
+.verdict-description { animation-delay: 0.18s; }
 
 .verdict-body > * {
   animation: rise-sm var(--motion-base) var(--ease-out) backwards;
-  animation-delay: calc(0.5s + var(--i, 0) * 90ms);
+  animation-delay: calc(0.2s + var(--i, 0) * 60ms);
 }
 
 .verdict-body > :nth-child(2) { --i: 1; }
@@ -1986,7 +1986,7 @@ p {
 
 .verdict-checks li {
   animation: check-in var(--motion-base) var(--ease-out) backwards;
-  animation-delay: calc(0.65s + var(--i, 0) * 110ms);
+  animation-delay: calc(0.3s + var(--i, 0) * 70ms);
 }
 
 .verdict-checks li:nth-child(2) { --i: 1; }
@@ -2001,7 +2001,7 @@ p {
 }
 
 .check-issue .check-icon {
-  animation: pop var(--motion-slow) var(--ease-spring) 1s backwards;
+  animation: pop var(--motion-slow) var(--ease-spring) 0.5s backwards;
 }
 
 @keyframes pop {
@@ -2012,7 +2012,7 @@ p {
 
 .steps-dots i.on {
   animation: pop var(--motion-base) var(--ease-spring) backwards;
-  animation-delay: calc(0.9s + var(--d, 0) * 60ms);
+  animation-delay: 0.45s;
 }
 
 .result-mark {

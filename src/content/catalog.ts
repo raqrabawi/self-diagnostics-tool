@@ -154,6 +154,7 @@ export const issues: Issue[] = [
 
 const airplane: CheckStep = {
   id: 'airplane-mode',
+  minutes: 1,
   image: media('guide-airplane-mode.jpg'),
   imageAlt: { en: 'Phone quick settings with Airplane mode off', ar: 'إعدادات الهاتف السريعة ووضع الطيران مطفأ' },
   summary: { en: 'Make sure Airplane mode is off.', ar: 'تأكد أن وضع الطيران مطفأ.' },
@@ -176,6 +177,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
     airplane,
     {
       id: 'selected-sim',
+      minutes: 2,
       image: media('guide-selected-sim.jpg'),
       imageAlt: { en: 'Phone settings showing two SIMs, the first one on', ar: 'إعدادات الهاتف تظهر شريحتين والأولى مفعّلة' },
       summary: { en: 'If you use two SIMs, check the right one is on.', ar: 'إذا كنت تستخدم شريحتين، تأكد من تفعيل الشريحة الصحيحة.' },
@@ -193,6 +195,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
     },
     {
       id: 'usual-call',
+      minutes: 2,
       image: media('guide-usual-call.jpg'),
       imageAlt: { en: 'Person making a normal phone call at home', ar: 'شخص يجري مكالمة عادية في المنزل' },
       summary: { en: 'Try one call that is included in your plan.', ar: 'جرّب مكالمة واحدة مشمولة في باقتك.' },
@@ -212,6 +215,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
   fiber: [
     {
       id: 'router-modem',
+      minutes: 1,
       image: media('guide-fiber-router-modem.jpg'),
       imageAlt: { en: 'Fiber router connected to the modem', ar: 'راوتر الفايبر موصول بالمودم' },
       summary: { en: 'Check the cable between router and modem is firmly in.', ar: 'تأكد أن الكابل بين الراوتر والمودم موصول بإحكام.' },
@@ -229,6 +233,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
     },
     {
       id: 'visible-cables',
+      minutes: 2,
       image: media('guide-fiber-cable.jpg'),
       imageAlt: { en: 'Fiber cable running along the wall', ar: 'كابل الفايبر على الجدار' },
       summary: { en: 'Look for visible damage or tight bends.', ar: 'ابحث عن تلف ظاهر أو انحناء شديد.' },
@@ -246,6 +251,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
     },
     {
       id: 'router-lights',
+      minutes: 1,
       image: media('guide-router-lights.jpg'),
       imageAlt: { en: 'Router with its status lights on', ar: 'راوتر ولمبات الحالة مضاءة' },
       summary: { en: 'Note which lights are on, off, red, or blinking.', ar: 'لاحظ أي اللمبات مضاءة أو مطفأة أو حمراء أو تومض.' },
@@ -265,6 +271,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
   mobile: [
     {
       id: 'mobile-data',
+      minutes: 1,
       image: media('guide-mobile-data.jpg'),
       imageAlt: { en: 'Phone settings with Mobile Data switched on', ar: 'إعدادات الهاتف وبيانات الموبايل مفعّلة' },
       summary: { en: 'Make sure Mobile Data is on.', ar: 'تأكد أن بيانات الموبايل مفعّلة.' },
@@ -283,6 +290,7 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
     airplane,
     {
       id: 'another-place',
+      minutes: 3,
       image: media('guide-another-place.jpg'),
       imageAlt: { en: 'Person by a window checking the signal bars', ar: 'شخص بجانب النافذة يتحقق من قوة الإشارة' },
       summary: { en: 'If convenient, compare the signal in another spot.', ar: 'إذا كان مناسباً، قارن الإشارة في مكان آخر.' },

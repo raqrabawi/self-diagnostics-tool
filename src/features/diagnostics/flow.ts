@@ -16,6 +16,7 @@ export type Screen =
   | 'category'
   | 'issue'
   | 'checklist'
+  | 'step-details'
   | 'scan'
   | 'result'
   | 'invoices'
@@ -29,7 +30,8 @@ export interface FlowState {
   service?: ServiceType;
   categoryId?: string;
   issueId?: string;
-  stepIndex: number;
+  /** The check open on the details screen (kept after closing, to return to its card). */
+  detailStepId?: string;
   completedStepIds: string[];
   evidence: Record<string, EvidenceUpload>;
   result?: DiagnosticResult;
@@ -46,9 +48,9 @@ export type FlowAction =
   | { type: 'select-service'; service: ServiceType }
   | { type: 'select-category'; categoryId: string }
   | { type: 'select-issue'; issueId: string }
-  | { type: 'complete-step'; stepId: string; totalSteps: number }
-  | { type: 'previous-step' }
-  | { type: 'review-steps' }
+  | { type: 'complete-step'; stepId: string }
+  | { type: 'toggle-step'; stepId: string }
+  | { type: 'open-step-details'; stepId: string }
   | { type: 'add-evidence'; evidence: EvidenceUpload }
   | { type: 'start-scan' }
   | { type: 'scan-complete'; result: DiagnosticResult }
@@ -65,7 +67,6 @@ export type FlowAction =
 
 export const initialFlow: FlowState = {
   screen: 'service',
-  stepIndex: 0,
   completedStepIds: [],
   evidence: {},
   paymentInvoiceIds: [],
@@ -81,6 +82,7 @@ export function progressFor(screen: Screen): number {
     case 'issue':
       return 3;
     case 'checklist':
+    case 'step-details':
       return 4;
     case 'scan':
       return 5;
@@ -114,23 +116,30 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
       return {
         ...state,
         issueId: action.issueId,
-        stepIndex: 0,
+        detailStepId: undefined,
         completedStepIds: [],
         evidence: {},
         result: undefined,
         screen: 'checklist',
       };
     case 'complete-step': {
+      // From the details screen: mark it done and return to the list.
       const completed = state.completedStepIds.includes(action.stepId)
         ? state.completedStepIds
         : [...state.completedStepIds, action.stepId];
-      const nextIndex = Math.min(state.stepIndex + 1, action.totalSteps - 1);
-      return { ...state, completedStepIds: completed, stepIndex: nextIndex };
+      return { ...state, completedStepIds: completed, screen: 'checklist' };
     }
-    case 'previous-step':
-      return { ...state, stepIndex: Math.max(0, state.stepIndex - 1) };
-    case 'review-steps':
-      return { ...state, stepIndex: 0 };
+    case 'toggle-step': {
+      const done = state.completedStepIds.includes(action.stepId);
+      return {
+        ...state,
+        completedStepIds: done
+          ? state.completedStepIds.filter((id) => id !== action.stepId)
+          : [...state.completedStepIds, action.stepId],
+      };
+    }
+    case 'open-step-details':
+      return { ...state, screen: 'step-details', detailStepId: action.stepId };
     case 'add-evidence':
       return { ...state, evidence: { ...state.evidence, [action.evidence.stepId]: action.evidence } };
     case 'start-scan':
@@ -174,7 +183,9 @@ function back(state: FlowState): FlowState {
     case 'issue':
       return { ...state, screen: 'category' };
     case 'checklist':
-      return state.stepIndex > 0 ? { ...state, stepIndex: state.stepIndex - 1 } : { ...state, screen: 'issue' };
+      return { ...state, screen: 'issue', detailStepId: undefined };
+    case 'step-details':
+      return { ...state, screen: 'checklist' };
     case 'scan':
       return { ...state, screen: 'checklist' };
     case 'invoices':

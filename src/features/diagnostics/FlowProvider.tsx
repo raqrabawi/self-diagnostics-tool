@@ -14,10 +14,12 @@ const FlowContext = createContext<FlowContextValue | null>(null);
 export function FlowProvider({ children, initial = initialFlow }: { children: ReactNode; initial?: FlowState }) {
   const [state, dispatch] = useReducer(flowReducer, initial);
 
-  // Scroll to top on every screen or step change.
+  // Scroll to top on every screen change, except when returning from a
+  // check's details: the checklist brings that check's card into view instead.
   useEffect(() => {
+    if (state.screen === 'checklist' && state.detailStepId) return;
     window.scrollTo?.({ top: 0 });
-  }, [state.screen, state.stepIndex]);
+  }, [state.screen, state.detailStepId]);
 
   return <FlowContext.Provider value={{ state, dispatch }}>{children}</FlowContext.Provider>;
 }

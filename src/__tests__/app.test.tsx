@@ -29,11 +29,41 @@ describe('App', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Internet connection/ }));
     fireEvent.click(await screen.findByRole('button', { name: /No internet connection/ }));
     expect(await screen.findByText('Check the router and modem connection')).toBeTruthy();
+    // All checks are on one page, without photos.
+    expect(screen.getByText('Look at visible cables only')).toBeTruthy();
+    expect(screen.getByText('Look at the router lights')).toBeTruthy();
+    expect(document.querySelectorAll('.check-card img')).toHaveLength(0);
     expect(screen.getByText('steps 0 / 3 done')).toBeTruthy();
+    const start = screen.getByRole('button', { name: /Start scan/ }) as HTMLButtonElement;
+    expect(start.disabled).toBe(true);
+    for (const name of [/Mark done: Check the router/, /Mark done: Look at visible/, /Mark done: Look at the router/]) {
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name }));
+      });
+    }
+    expect(screen.getByText('steps 3 / 3 done')).toBeTruthy();
+    expect(start.disabled).toBe(false);
+    // Tapping again undoes it.
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Done: Look at the router/ }));
+    });
+    expect(screen.getByText('steps 2 / 3 done')).toBeTruthy();
+  });
+
+  it('shows guided steps with photos in a check’s details', async () => {
+    renderApp();
+    fireEvent.click(await screen.findByRole('button', { name: /Fiber/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Internet connection/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /No internet connection/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Details: Look at the router lights/ }));
+    expect(await screen.findByText('Check 3 of 3')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Step by step' })).toBeTruthy();
+    expect(screen.getByText('Check that the power light is on.')).toBeTruthy();
+    expect(screen.getByAltText('Router with its status lights on')).toBeTruthy();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /Mark as done/ }));
     });
-    expect(screen.getByText('steps 1 / 3 done')).toBeTruthy();
+    expect(await screen.findByText('steps 1 / 3 done')).toBeTruthy();
   });
 
   it('opens the next screen as soon as a choice is tapped', async () => {

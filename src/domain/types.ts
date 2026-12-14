@@ -40,11 +40,24 @@ export interface Issue {
   measuresSpeed?: boolean;
 }
 
+/** One guided instruction inside a check's "More details" screen. */
+export interface GuideStep {
+  text: LocalizedText;
+  /** Optional photo for this instruction. */
+  image?: string;
+  imageAlt?: LocalizedText;
+}
+
 export interface CheckStep {
   id: string;
   title: LocalizedText;
+  /** One short line shown on the checks list. Falls back to `detail`. */
+  summary?: LocalizedText;
+  /** Fuller explanation, shown on the "More details" screen. */
   detail: LocalizedText;
-  /** Photo shown above the step. Missing photos fall back to an illustration. */
+  /** Guided step-by-step instructions for the "More details" screen. */
+  guide?: GuideStep[];
+  /** Main photo for the check (shown in "More details", never on the list). */
   image?: string;
   imageAlt?: LocalizedText;
   /** How-to clip; falls back to the step photo when absent. */

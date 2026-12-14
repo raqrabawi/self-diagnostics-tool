@@ -29,7 +29,7 @@ Every screen passes WCAG AA contrast in both themes and both languages. To re-ch
 
 ## Motion
 
-Page changes are instant: content starts moving the moment you tap, and every animation is short (180 ms for page and step transitions). Animations are calm, and each one confirms something the person did: screens slide in from the side they come from (mirrored in Arabic), buttons and cards press and lift, the newest progress segment fills, lists arrive one card at a time, loading shows placeholder cards, check steps slide between each other, the scan bar carries a soft sheen, speed figures count up, the result mark draws its tick, and dialogs rise in and fade out. Theme and language switches cross-fade where the browser supports it.
+Page changes are instant: content starts moving the moment you tap, and every animation is short (180 ms for page and step transitions). Animations are calm, and each one confirms something the person did: screens slide in from the side they come from (mirrored in Arabic), buttons and cards press and lift, the newest progress segment fills, lists and check cards arrive one card at a time, loading shows placeholder cards, the scan bar carries a soft sheen, speed figures count up, the result mark draws its tick, and dialogs rise in and fade out. Theme and language switches cross-fade where the browser supports it.
 
 Timing and easing tokens are `--motion-*` and `--ease-*` in `src/styles/tokens.css`; the JS helpers are in `src/ui/motion.ts`. With **reduce motion** turned on in the device settings, every animation jumps to its end state. Motion lives only in the UI layer, so the service ports and adapters are untouched.
 
@@ -86,6 +86,16 @@ src/
   styles/                  tokens.css (design tokens) + app.css
 ```
 
+## Checks page
+
+All checks for an issue sit on one page. Each check is a compact card with
+its title, a one-line `summary`, and four icon buttons: How-to video, Details,
+Add photo, and Mark done (tap again to undo). Start scan unlocks once every
+check is done. Photos never appear on the list: Details opens a screen with
+the fuller `detail` text and the guided `guide` steps, where each guide step
+can carry its own photo. Both fields come from the catalog, so a CMS or API
+can supply them (see `CheckStep` and `GuideStep` in `docs/openapi.yaml`).
+
 ## Step photos
 
 `public/media/` holds one photo per check step. The two fiber cable and
@@ -93,5 +103,5 @@ router/modem photos come from the design-system package. The other six
 (`guide-airplane-mode.jpg`, `guide-selected-sim.jpg`, `guide-usual-call.jpg`,
 `guide-router-lights.jpg`, `guide-mobile-data.jpg`, `guide-another-place.jpg`)
 are AI-generated to match them. Swap in real photos by replacing the files
-with the same names. If an image fails to load, the step shows an icon
-illustration instead.
+with the same names. They appear in each check's Details screen and the how-to
+video preview. If an image fails to load, an icon illustration shows instead.

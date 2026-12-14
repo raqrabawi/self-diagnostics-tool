@@ -9,7 +9,7 @@ describe('flowReducer', () => {
     s = flowReducer(s, { type: 'select-category', categoryId: 'fiber-internet' });
     expect(s.screen).toBe('issue');
     s = flowReducer(s, { type: 'select-issue', issueId: 'fiber-no-internet' });
-    expect(s).toMatchObject({ screen: 'checklist', stepIndex: 0, completedStepIds: [] });
+    expect(s).toMatchObject({ screen: 'checklist', completedStepIds: [] });
   });
 
   it('keeps the earlier category when re-selecting the same service', () => {
@@ -20,21 +20,32 @@ describe('flowReducer', () => {
     expect(s.categoryId).toBe('gsm-calls');
   });
 
-  it('advances steps and does not double count', () => {
+  it('toggles checks on the one-page list without double counting', () => {
     let s = at({ screen: 'checklist' });
-    s = flowReducer(s, { type: 'complete-step', stepId: 'a', totalSteps: 3 });
-    s = flowReducer(s, { type: 'previous-step' });
-    s = flowReducer(s, { type: 'complete-step', stepId: 'a', totalSteps: 3 });
-    expect(s.completedStepIds).toEqual(['a']);
-    expect(s.stepIndex).toBe(1);
+    s = flowReducer(s, { type: 'toggle-step', stepId: 'a' });
+    s = flowReducer(s, { type: 'toggle-step', stepId: 'b' });
+    expect(s.completedStepIds).toEqual(['a', 'b']);
+    s = flowReducer(s, { type: 'toggle-step', stepId: 'a' });
+    expect(s.completedStepIds).toEqual(['b']);
+    expect(s.screen).toBe('checklist');
   });
 
-  it('back from checklist goes to the previous step first, then to issues', () => {
-    let s = at({ screen: 'checklist', stepIndex: 1 });
+  it('opens a check’s details and returns to the list when marked done', () => {
+    let s = at({ screen: 'checklist', completedStepIds: ['a'] });
+    s = flowReducer(s, { type: 'open-step-details', stepId: 'b' });
+    expect(s).toMatchObject({ screen: 'step-details', detailStepId: 'b' });
+    expect(progressFor(s.screen)).toBe(4);
+    s = flowReducer(s, { type: 'complete-step', stepId: 'b' });
+    s = flowReducer(s, { type: 'complete-step', stepId: 'b' });
+    expect(s).toMatchObject({ screen: 'checklist', completedStepIds: ['a', 'b'], detailStepId: 'b' });
+  });
+
+  it('back goes details → checklist → issues', () => {
+    let s = at({ screen: 'step-details', detailStepId: 'a' });
     s = flowReducer(s, { type: 'back' });
-    expect(s).toMatchObject({ screen: 'checklist', stepIndex: 0 });
+    expect(s.screen).toBe('checklist');
     s = flowReducer(s, { type: 'back' });
-    expect(s.screen).toBe('issue');
+    expect(s).toMatchObject({ screen: 'issue', detailStepId: undefined });
   });
 
   it('only reviews a payment once a method is chosen', () => {

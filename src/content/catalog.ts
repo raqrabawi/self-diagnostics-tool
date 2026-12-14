@@ -156,6 +156,13 @@ const airplane: CheckStep = {
   id: 'airplane-mode',
   image: media('guide-airplane-mode.jpg'),
   imageAlt: { en: 'Phone quick settings with Airplane mode off', ar: 'إعدادات الهاتف السريعة ووضع الطيران مطفأ' },
+  summary: { en: 'Make sure Airplane mode is off.', ar: 'تأكد أن وضع الطيران مطفأ.' },
+  guide: [
+    { text: { en: 'Swipe down from the top of the screen to open quick settings.', ar: 'اسحب من أعلى الشاشة للأسفل لفتح الإعدادات السريعة.' } },
+    { text: { en: 'Find the airplane icon. If it is highlighted, Airplane mode is on.', ar: 'ابحث عن أيقونة الطائرة. إذا كانت مضاءة فوضع الطيران مفعّل.' }, image: media('guide-airplane-mode.jpg'), imageAlt: { en: 'Phone quick settings with Airplane mode off', ar: 'إعدادات الهاتف السريعة ووضع الطيران مطفأ' } },
+    { text: { en: 'Tap it once to turn it off.', ar: 'اضغط عليها مرة واحدة لإيقافه.' } },
+    { text: { en: 'Wait about 30 seconds until the signal bars come back.', ar: 'انتظر نحو 30 ثانية حتى تظهر أشرطة الإشارة من جديد.' } },
+  ],
   title: { en: 'Check Airplane mode', ar: 'تحقق من وضع الطيران' },
   detail: {
     en: 'Make sure Airplane mode is off. If it was on, turn it off and wait briefly for the phone to reconnect.',
@@ -171,6 +178,13 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
       id: 'selected-sim',
       image: media('guide-selected-sim.jpg'),
       imageAlt: { en: 'Phone settings showing two SIMs, the first one on', ar: 'إعدادات الهاتف تظهر شريحتين والأولى مفعّلة' },
+      summary: { en: 'If you use two SIMs, check the right one is on.', ar: 'إذا كنت تستخدم شريحتين، تأكد من تفعيل الشريحة الصحيحة.' },
+      guide: [
+        { text: { en: 'Open Settings, then SIM cards or Mobile network.', ar: 'افتح الإعدادات ثم الشرائح أو شبكة الجوال.' } },
+        { text: { en: 'Find the Zain SIM for this service and check it is switched on.', ar: 'ابحث عن شريحة زين لهذه الخدمة وتأكد أنها مفعّلة.' }, image: media('guide-selected-sim.jpg'), imageAlt: { en: 'Phone settings showing two SIMs, the first one on', ar: 'إعدادات الهاتف تظهر شريحتين والأولى مفعّلة' } },
+        { text: { en: 'Check it is chosen for calls, messages or data, as needed.', ar: 'تأكد أنها مختارة للمكالمات أو الرسائل أو البيانات حسب الحاجة.' } },
+        { text: { en: 'Skip this if you are unsure. Do not remove the SIM.', ar: 'تخطَّ هذه الخطوة إذا لم تكن متأكداً، ولا تُخرج الشريحة.' } },
+      ],
       title: { en: 'Check the selected SIM', ar: 'تحقق من الشريحة المحددة' },
       detail: {
         en: 'If your phone has more than one SIM, check that the SIM for this service is enabled. Skip this if you are unsure; do not remove the SIM.',
@@ -181,6 +195,13 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
       id: 'usual-call',
       image: media('guide-usual-call.jpg'),
       imageAlt: { en: 'Person making a normal phone call at home', ar: 'شخص يجري مكالمة عادية في المنزل' },
+      summary: { en: 'Try one call that is included in your plan.', ar: 'جرّب مكالمة واحدة مشمولة في باقتك.' },
+      guide: [
+        { text: { en: 'Pick someone you know whose number usually works.', ar: 'اختر شخصاً تعرفه ورقمه يعمل عادةً.' }, image: media('guide-usual-call.jpg'), imageAlt: { en: 'Person making a normal phone call at home', ar: 'شخص يجري مكالمة عادية في المنزل' } },
+        { text: { en: 'Make sure the call is included in your plan.', ar: 'تأكد أن المكالمة مشمولة في باقتك.' } },
+        { text: { en: 'Call and note whether it rings, fails, or shows a message.', ar: 'اتصل ولاحظ هل يرن الهاتف أم تفشل المكالمة أم تظهر رسالة.' } },
+        { text: { en: 'Never test with emergency numbers or a paid international or roaming call.', ar: 'لا تستخدم أرقام الطوارئ أو مكالمة دولية أو تجوال برسوم للاختبار.' } },
+      ],
       title: { en: 'Try one usual call', ar: 'جرّب إجراء مكالمة عادية' },
       detail: {
         en: 'If you test, call someone you know only if the call is included in your plan. Never use emergency numbers or a paid international or roaming call as a test.',
@@ -193,6 +214,13 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
       id: 'router-modem',
       image: media('guide-fiber-router-modem.jpg'),
       imageAlt: { en: 'Fiber router connected to the modem', ar: 'راوتر الفايبر موصول بالمودم' },
+      summary: { en: 'Check the cable between router and modem is firmly in.', ar: 'تأكد أن الكابل بين الراوتر والمودم موصول بإحكام.' },
+      guide: [
+        { text: { en: 'Find the router and the fiber modem (the small box near the wall).', ar: 'حدد مكان الراوتر ومودم الفايبر (الجهاز الصغير قرب الجدار).' } },
+        { text: { en: 'Follow the cable that connects them.', ar: 'تتبّع الكابل الذي يصل بينهما.' }, image: media('guide-fiber-router-modem.jpg'), imageAlt: { en: 'Fiber router connected to the modem', ar: 'راوتر الفايبر موصول بالمودم' } },
+        { text: { en: 'Check both plugs look fully pushed in.', ar: 'تأكد أن طرفي الكابل يبدوان مثبّتين بالكامل.' } },
+        { text: { en: 'Do not force or unplug anything.', ar: 'لا تسحب أو تفصل أي شيء بالقوة.' } },
+      ],
       title: { en: 'Check the router and modem connection', ar: 'تحقق من توصيل الراوتر والمودم' },
       detail: {
         en: 'Look at the cable between the router and modem. Check that the plugs appear firmly connected; do not force or unplug anything.',
@@ -203,6 +231,13 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
       id: 'visible-cables',
       image: media('guide-fiber-cable.jpg'),
       imageAlt: { en: 'Fiber cable running along the wall', ar: 'كابل الفايبر على الجدار' },
+      summary: { en: 'Look for visible damage or tight bends.', ar: 'ابحث عن تلف ظاهر أو انحناء شديد.' },
+      guide: [
+        { text: { en: 'Follow the thin fiber cable from the wall to the modem.', ar: 'تتبّع كابل الفايبر الرفيع من الجدار إلى المودم.' }, image: media('guide-fiber-cable.jpg'), imageAlt: { en: 'Fiber cable running along the wall', ar: 'كابل الفايبر على الجدار' } },
+        { text: { en: 'Look for cuts, crushed spots, or sharp bends.', ar: 'ابحث عن قطع أو أجزاء مضغوطة أو انحناءات حادة.' } },
+        { text: { en: 'Do not touch, unplug, or look into the fiber connector.', ar: 'لا تلمس رأس الكابل أو تفصله أو تنظر داخله.' } },
+        { text: { en: 'If the cable looks damaged, add a photo and ask for help.', ar: 'إذا بدا الكابل تالفاً، أضف صورة واطلب المساعدة.' } },
+      ],
       title: { en: 'Look at visible cables only', ar: 'افحص كابل الفايبر الظاهر فقط' },
       detail: {
         en: 'Look for visible damage or a tight bend. Do not touch, unplug, or look into a fiber connector; ask for help if a cable looks damaged.',
@@ -213,6 +248,13 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
       id: 'router-lights',
       image: media('guide-router-lights.jpg'),
       imageAlt: { en: 'Router with its status lights on', ar: 'راوتر ولمبات الحالة مضاءة' },
+      summary: { en: 'Note which lights are on, off, red, or blinking.', ar: 'لاحظ أي اللمبات مضاءة أو مطفأة أو حمراء أو تومض.' },
+      guide: [
+        { text: { en: 'Look at the front of the router.', ar: 'انظر إلى واجهة الراوتر.' }, image: media('guide-router-lights.jpg'), imageAlt: { en: 'Router with its status lights on', ar: 'راوتر ولمبات الحالة مضاءة' } },
+        { text: { en: 'Check that the power light is on.', ar: 'تأكد أن لمبة الطاقة مضاءة.' } },
+        { text: { en: 'Check the internet light: is it on, off, red, or blinking?', ar: 'تحقق من لمبة الإنترنت: هل هي مضاءة أم مطفأة أم حمراء أم تومض؟' } },
+        { text: { en: 'Blinking can be normal for a minute while it connects. A photo helps our team.', ar: 'قد يكون الوميض طبيعياً لدقيقة أثناء الاتصال. الصورة تساعد فريقنا.' } },
+      ],
       title: { en: 'Look at the router lights', ar: 'تحقق من لمبات الراوتر' },
       detail: {
         en: 'Notice whether the power and internet lights are on, off, red, or blinking. A blinking light may be normal while the device connects.',
@@ -225,6 +267,13 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
       id: 'mobile-data',
       image: media('guide-mobile-data.jpg'),
       imageAlt: { en: 'Phone settings with Mobile Data switched on', ar: 'إعدادات الهاتف وبيانات الموبايل مفعّلة' },
+      summary: { en: 'Make sure Mobile Data is on.', ar: 'تأكد أن بيانات الموبايل مفعّلة.' },
+      guide: [
+        { text: { en: 'Open Settings, then Mobile network or Cellular.', ar: 'افتح الإعدادات ثم شبكة الجوال أو البيانات الخلوية.' } },
+        { text: { en: 'Check that Mobile Data is switched on.', ar: 'تأكد من تشغيل بيانات الموبايل.' }, image: media('guide-mobile-data.jpg'), imageAlt: { en: 'Phone settings with Mobile Data switched on', ar: 'إعدادات الهاتف وبيانات الموبايل مفعّلة' } },
+        { text: { en: 'If you use two SIMs, check that data uses your Zain SIM.', ar: 'إذا كنت تستخدم شريحتين، تأكد أن البيانات على شريحة زين.' } },
+        { text: { en: 'If the setting is unfamiliar, leave it unchanged and ask for help.', ar: 'إذا لم تكن تعرف هذا الإعداد، اتركه كما هو واطلب المساعدة.' } },
+      ],
       title: { en: 'Check Mobile Data', ar: 'تحقق من بيانات الموبايل' },
       detail: {
         en: 'Make sure Mobile Data is on for the SIM you use. If the setting is unfamiliar, leave it unchanged and ask for help.',
@@ -236,6 +285,13 @@ export const stepsByService: Record<ServiceType, CheckStep[]> = {
       id: 'another-place',
       image: media('guide-another-place.jpg'),
       imageAlt: { en: 'Person by a window checking the signal bars', ar: 'شخص بجانب النافذة يتحقق من قوة الإشارة' },
+      summary: { en: 'If convenient, compare the signal in another spot.', ar: 'إذا كان مناسباً، قارن الإشارة في مكان آخر.' },
+      guide: [
+        { text: { en: 'Note the signal bars where you are now.', ar: 'لاحظ أشرطة الإشارة في مكانك الحالي.' } },
+        { text: { en: 'If safe, move near a window or to a spot where signal is usually better.', ar: 'إذا كان آمناً، اقترب من نافذة أو مكان تكون فيه الإشارة أفضل عادةً.' }, image: media('guide-another-place.jpg'), imageAlt: { en: 'Person by a window checking the signal bars', ar: 'شخص بجانب النافذة يتحقق من قوة الإشارة' } },
+        { text: { en: 'Open a website or video again and compare.', ar: 'افتح موقعاً أو فيديو مرة أخرى وقارن.' } },
+        { text: { en: 'Do not travel just to perform this check.', ar: 'لا تنتقل إلى مكان آخر لمجرد إجراء هذا الفحص.' } },
+      ],
       title: { en: 'Compare service in another place', ar: 'قارن الخدمة في مكان آخر' },
       detail: {
         en: 'If safe and convenient, try a place where your phone usually gets stronger signal. Do not travel just to perform this check.',

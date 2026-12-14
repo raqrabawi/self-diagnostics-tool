@@ -532,17 +532,283 @@ p {
   font-weight: 700;
 }
 
-/* ---------- Check steps ---------- */
-.step-card {
+/* ---------- Checks: one page ---------- */
+.check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  transition:
+    border-color var(--motion-fast),
+    background var(--motion-fast);
+}
+
+.check-card.is-done {
+  border-color: var(--success-border);
+  background: var(--success-soft);
+}
+
+.check-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.check-index {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  background: var(--background);
+  color: var(--foreground);
+  font-weight: 700;
+  font-size: 15px;
+  transition:
+    background var(--motion-fast),
+    border-color var(--motion-fast);
+}
+
+.is-done .check-index {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.check-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+  padding-block-start: 2px;
+}
+
+.check-text h2 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.check-text p {
+  color: var(--body);
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.check-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.check-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-block-size: 56px;
+  padding: 7px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    background var(--motion-fast),
+    color var(--motion-fast),
+    transform var(--motion-instant);
+}
+
+.check-action-icon {
+  display: grid;
+  place-items: center;
+  color: var(--primary-text);
+}
+
+.check-action-label {
   overflow: hidden;
+  max-inline-size: 100%;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.check-action:hover {
+  border-color: var(--primary);
+}
+
+.check-action:active {
+  transform: scale(0.96);
+}
+
+.check-action.is-added {
+  border-color: var(--primary);
+}
+
+.check-action[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.check-action[aria-pressed='true'] .check-action-icon {
+  color: inherit;
+}
+
+.checks-status {
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.checks-status:empty {
+  display: none;
+}
+
+.checks-status.is-ready {
+  color: var(--primary-text);
+}
+
+/* ---------- Check details ---------- */
+.details-kicker {
+  color: var(--primary-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.details-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.details-tools .btn {
+  min-block-size: 48px;
+  padding-inline: 10px;
+  font-size: 16px;
+}
+
+.details-tools .btn.is-added {
+  border-color: var(--primary);
+}
+
+.evidence-file {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evidence-note {
+  margin-block-start: -4px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 14px;
   border: 1.5px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--card);
 }
 
+.guide h2 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.guide-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-item {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-block-end: 16px;
+}
+
+.guide-item:last-child {
+  padding-block-end: 0;
+}
+
+/* The line that joins the numbered steps. */
+.guide-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-block: 30px 2px;
+  inset-inline-start: 13px;
+  inline-size: 2px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.guide-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--primary-text);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.guide-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-inline-size: 0;
+  padding-block-start: 3px;
+}
+
+.guide-body p {
+  color: var(--foreground);
+  line-height: 23px;
+}
+
+.guide-body .step-image {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
 .step-image {
   position: relative;
-  aspect-ratio: 347 / 162;
+  aspect-ratio: 347 / 190;
   background: var(--muted);
 }
 
@@ -564,74 +830,12 @@ p {
   background: radial-gradient(circle at 50% 50%, var(--accent) 0 34%, transparent 35%), var(--muted);
 }
 
-.step-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 15px 16px;
-}
-
-.howto-link {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 8px;
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  color: var(--primary);
-  font-weight: 700;
-}
-
-.step-overline {
-  color: var(--muted-foreground);
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.step-card h2 {
-  font-size: 21px;
-  line-height: 26px;
-  font-weight: 700;
-}
-
-.step-detail {
-  color: var(--body);
-  line-height: 23px;
-}
-
 .step-done {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--primary);
+  color: var(--primary-text);
   font-weight: 700;
-}
-
-.evidence {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-block-start: 6px;
-  padding-block-start: 14px;
-  border-block-start: 1px solid var(--border);
-}
-
-.evidence-title {
-  font-weight: 700;
-}
-
-.evidence .btn {
-  min-block-size: 46px;
-  border-color: var(--primary);
-  background: var(--muted);
-  font-size: 17px;
-}
-
-.evidence-note {
-  color: var(--muted-foreground);
-  font-size: 13px;
 }
 
 /* ---------- Dialogs ---------- */
@@ -1479,25 +1683,29 @@ p {
   animation: pop var(--motion-slow) var(--ease-spring);
 }
 
-/* Checklist: each step slides in from the side it comes from. */
-.step-enter-forward,
-.step-enter-back {
-  animation: step-in var(--motion-base) var(--ease-out) backwards;
+/* Checks list: cards rise in one after another. */
+.check-card {
+  animation: rise-sm var(--motion-base) var(--ease-out) backwards;
 }
 
-.step-enter-forward {
-  --from: calc(16px * var(--dir));
+.check-card:nth-child(2) {
+  animation-delay: var(--stagger);
 }
 
-.step-enter-back {
-  --from: calc(-16px * var(--dir));
+.check-card:nth-child(3) {
+  animation-delay: calc(2 * var(--stagger));
 }
 
-@keyframes step-in {
-  from {
-    opacity: 0;
-    transform: translateX(var(--from));
-  }
+.check-card:nth-child(n + 4) {
+  animation-delay: calc(3 * var(--stagger));
+}
+
+.check-action-icon svg {
+  transition: transform var(--motion-fast) var(--ease-spring);
+}
+
+.check-action:hover .check-action-icon svg {
+  transform: scale(1.15);
 }
 
 .step-image img {
@@ -1517,14 +1725,6 @@ p {
 
 .step-done svg {
   animation: pop var(--motion-slow) var(--ease-spring);
-}
-
-.howto-link svg {
-  transition: transform var(--motion-fast) var(--ease-spring);
-}
-
-.howto-link:hover svg {
-  transform: scale(1.25);
 }
 
 .agreement {

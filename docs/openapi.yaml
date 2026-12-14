@@ -140,10 +140,19 @@ components:
       properties:
         id: { type: string }
         title: { $ref: '#/components/schemas/LocalizedText' }
+        summary: { $ref: '#/components/schemas/LocalizedText' }
         detail: { $ref: '#/components/schemas/LocalizedText' }
+        guide: { type: array, items: { $ref: '#/components/schemas/GuideStep' } }
         image: { type: string, format: uri }
         imageAlt: { $ref: '#/components/schemas/LocalizedText' }
         videoUrl: { type: string, format: uri }
+    GuideStep:
+      type: object
+      required: [text]
+      properties:
+        text: { $ref: '#/components/schemas/LocalizedText' }
+        image: { type: string, format: uri }
+        imageAlt: { $ref: '#/components/schemas/LocalizedText' }
     DiagnosticRequest:
       type: object
       required: [service, categoryId, issueId, completedStepIds, evidenceIds, locale]

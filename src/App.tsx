@@ -3,7 +3,7 @@ import type { Screen } from '@/features/diagnostics/flow';
 import { FlowProvider, useFlow } from '@/features/diagnostics/FlowProvider';
 import { useI18n } from '@/i18n/I18nProvider';
 import { BillingScreens } from '@/screens';
-import { ChecklistScreen } from '@/screens/ChecklistScreen';
+import { ChecklistScreen, StepDetailsScreen } from '@/screens/ChecklistScreen';
 import { ContactScreen } from '@/screens/ContactScreen';
 import { ResultScreen, ScanScreen } from '@/screens/ScanResultScreens';
 import { CategoryScreen, IssueScreen, ServiceScreen } from '@/screens/SelectionScreens';
@@ -15,6 +15,7 @@ const ORDER: Screen[] = [
   'category',
   'issue',
   'checklist',
+  'step-details',
   'scan',
   'result',
   'invoices',
@@ -48,6 +49,8 @@ function CurrentScreen() {
       return <IssueScreen />;
     case 'checklist':
       return <ChecklistScreen />;
+    case 'step-details':
+      return <StepDetailsScreen />;
     case 'scan':
       return <ScanScreen />;
     case 'result':

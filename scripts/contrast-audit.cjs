@@ -72,8 +72,19 @@ const measure = () => {
     const toResult = async (svc, cat, issue, tag) => {
       await go(); await click(svc); await click(cat); await click(issue);
       if (tag === 'billing') await snap('checklist');
-      for (let i = 0; i < 3; i++) await click(L('Mark as done', 'أتممت الخطوة'));
-      if (!(await page.locator('[role=dialog]').isVisible())) await page.locator('.action-bar button').first().click();
+      const n = await page.locator('.check-action-done').count();
+      for (let i = 0; i < n; i++) {
+        if (tag === 'billing' && i === 0) {
+          // Open the first check's details, snapshot the guided steps, and mark it done from there.
+          await page.locator('.check-action-details').first().click(); await page.waitForTimeout(150);
+          await snap('step-details');
+          await page.locator('.action-bar button').first().click(); await page.waitForTimeout(150);
+        } else {
+          await page.locator('.check-action-done').nth(i).click(); await page.waitForTimeout(60);
+        }
+      }
+      if (tag === 'billing') await snap('checklist-done');
+      await page.locator('.action-bar button').first().click();
       await page.waitForTimeout(200);
       if (tag === 'billing') await snap('confirm-dialog');
       await page.locator('[role=dialog] .agreement').click();

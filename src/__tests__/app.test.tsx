@@ -36,12 +36,10 @@ describe('App', () => {
     expect(screen.getByText('steps 1 / 3 done')).toBeTruthy();
   });
 
-  it('shows a loading state on the tapped choice before moving on', async () => {
+  it('opens the next screen as soon as a choice is tapped', async () => {
     renderApp();
-    const fiber = await screen.findByRole('button', { name: /Fiber/ });
-    fireEvent.click(fiber);
-    expect(fiber.getAttribute('aria-busy')).toBe('true');
-    expect(await screen.findByRole('button', { name: /Internet connection/ })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: /Fiber/ }));
+    expect(screen.getByText(/Choose a service area/)).toBeTruthy();
   });
 
   it('toggles dark mode from the header', async () => {

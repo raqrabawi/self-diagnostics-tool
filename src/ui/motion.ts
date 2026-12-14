@@ -9,9 +9,9 @@ import { flushSync } from 'react-dom';
 
 /** Shared timing; keep in step with the --motion-* tokens in tokens.css. */
 export const MOTION = {
-  fast: 140,
-  base: 260,
-  slow: 420,
+  fast: 120,
+  base: 180,
+  slow: 300,
   easeOut: 'cubic-bezier(0.22, 1, 0.36, 1)',
 } as const;
 
@@ -42,15 +42,15 @@ export function useEnterMotion(
     if (!root || prefersReducedMotion()) return;
     const rtl = getComputedStyle(root).direction === 'rtl';
     const sign = direction === 'back' ? -1 : 1;
-    const offset = direction === 'none' ? 0 : 28 * sign * (rtl ? -1 : 1);
-    root.querySelectorAll<HTMLElement>(selector).forEach((el, i) => {
+    const offset = direction === 'none' ? 0 : 16 * sign * (rtl ? -1 : 1);
+    root.querySelectorAll<HTMLElement>(selector).forEach((el) => {
       if (typeof el.animate !== 'function') return;
       const isBar = el.classList.contains('action-bar');
       el.animate(
         isBar
-          ? [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }]
+          ? [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }]
           : [{ opacity: 0, transform: `translateX(${offset}px)` }, { opacity: 1, transform: 'none' }],
-        { duration: MOTION.base + i * 60, easing: MOTION.easeOut },
+        { duration: MOTION.base, easing: MOTION.easeOut },
       );
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -107,28 +107,4 @@ export function withViewTransition(update: () => void) {
     return;
   }
   doc.startViewTransition(() => flushSync(update));
-}
-
-/**
- * Tap feedback for choices that move the journey on: the tapped item shows a
- * short loading state, then the action runs. Extra taps while one is pending
- * are ignored. With reduced motion the action runs at once.
- */
-export function usePendingAction(delay = 450) {
-  const [pending, setPending] = useState<string | null>(null);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  const run = (id: string, action: () => void) => {
-    if (pending) return;
-    if (prefersReducedMotion()) {
-      action();
-      return;
-    }
-    setPending(id);
-    timer.current = window.setTimeout(() => {
-      setPending(null);
-      action();
-    }, delay);
-  };
-  return { pending, run };
 }

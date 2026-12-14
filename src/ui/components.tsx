@@ -198,7 +198,6 @@ export function ChoiceCard({
   detail,
   icon,
   selected = false,
-  busy = false,
   onClick,
   trailing,
 }: {
@@ -206,19 +205,11 @@ export function ChoiceCard({
   detail?: string;
   icon: ReactNode;
   selected?: boolean;
-  /** Shows a loading state while the next screen is on its way. */
-  busy?: boolean;
   onClick?: () => void;
   trailing?: ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      className={`choice ${selected ? 'is-selected' : ''} ${busy ? 'is-busy' : ''}`}
-      aria-pressed={selected}
-      aria-busy={busy || undefined}
-      onClick={onClick}
-    >
+    <button type="button" className={`choice ${selected ? 'is-selected' : ''}`} aria-pressed={selected} onClick={onClick}>
       <span className="choice-icon" aria-hidden="true">
         {icon}
       </span>
@@ -227,7 +218,7 @@ export function ChoiceCard({
         {detail && <small>{detail}</small>}
       </span>
       <span className="choice-end" aria-hidden="true">
-        {busy ? <span className="spinner choice-spinner" /> : (trailing ?? <ForwardArrow size={16} />)}
+        {trailing ?? <ForwardArrow size={16} />}
       </span>
     </button>
   );

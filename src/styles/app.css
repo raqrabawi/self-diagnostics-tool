@@ -1167,7 +1167,7 @@ p {
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(6px);
   }
 }
 
@@ -1306,7 +1306,7 @@ p {
   border-radius: inherit;
   background: var(--primary);
   transform-origin: left center;
-  animation: segment-fill var(--motion-slow) var(--ease-out) 120ms backwards;
+  animation: segment-fill var(--motion-slow) var(--ease-out) backwards;
 }
 
 [dir='rtl'] .segments span.current::after {
@@ -1395,7 +1395,7 @@ p {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  animation: rise-sm var(--motion-base) var(--ease-out) 150ms backwards;
+  animation: rise-sm var(--motion-base) var(--ease-out) 250ms backwards;
 }
 
 .skeleton-card {
@@ -1452,7 +1452,7 @@ p {
 }
 
 .loading {
-  animation: rise-sm var(--motion-base) var(--ease-out) 150ms backwards;
+  animation: rise-sm var(--motion-base) var(--ease-out) 250ms backwards;
 }
 
 /* Notes and feedback. */
@@ -1486,11 +1486,11 @@ p {
 }
 
 .step-enter-forward {
-  --from: calc(32px * var(--dir));
+  --from: calc(16px * var(--dir));
 }
 
 .step-enter-back {
-  --from: calc(-32px * var(--dir));
+  --from: calc(-16px * var(--dir));
 }
 
 @keyframes step-in {
@@ -1596,7 +1596,7 @@ p {
 /* Results: the mark springs in, its circle and tick draw, then the details follow. */
 .result-mark {
   position: relative;
-  animation: mark-in var(--motion-slow) var(--ease-spring) 80ms backwards;
+  animation: mark-in var(--motion-slow) var(--ease-spring) backwards;
 }
 
 .result-mark::before {
@@ -1606,7 +1606,7 @@ p {
   border: 2px solid var(--primary);
   border-radius: 50%;
   opacity: 0;
-  animation: ring-out 0.9s var(--ease-out) 0.45s;
+  animation: ring-out 0.6s var(--ease-out) 0.25s;
 }
 
 @keyframes mark-in {
@@ -1629,12 +1629,12 @@ p {
 
 .result-mark svg circle {
   stroke-dasharray: 64;
-  animation: draw-circle 0.6s var(--ease-out) 0.2s backwards;
+  animation: draw-circle 0.4s var(--ease-out) 0.05s backwards;
 }
 
 .result-mark svg path {
   stroke-dasharray: 10;
-  animation: draw-tick 0.3s var(--ease-out) 0.65s backwards;
+  animation: draw-tick 0.2s var(--ease-out) 0.35s backwards;
 }
 
 @keyframes draw-circle {
@@ -1651,17 +1651,17 @@ p {
 
 .result-heading,
 .result-mark ~ .page-heading {
-  animation: rise var(--motion-base) var(--ease-out) 0.3s backwards;
+  animation: rise var(--motion-base) var(--ease-out) 0.1s backwards;
 }
 
 .result-card,
 .result-mark ~ .summary-line {
-  animation: rise var(--motion-slow) var(--ease-out) 0.4s backwards;
+  animation: rise var(--motion-base) var(--ease-out) 0.15s backwards;
 }
 
 .result-row {
   animation: rise-sm var(--motion-base) var(--ease-out) backwards;
-  animation-delay: calc(0.55s + var(--i, 0) * var(--stagger));
+  animation-delay: calc(0.2s + var(--i, 0) * var(--stagger));
 }
 
 .result-row:nth-child(2) { --i: 1; }
@@ -1701,7 +1701,7 @@ p {
 }
 
 .dialog-mark {
-  animation: pop var(--motion-slow) var(--ease-spring) 120ms backwards;
+  animation: pop var(--motion-slow) var(--ease-spring) 60ms backwards;
 }
 
 /* Theme and language switches cross-fade (View Transitions API, where supported). */
@@ -1711,74 +1711,18 @@ p {
   animation-timing-function: var(--ease-out);
 }
 
-/* Tapped choice: border sweeps from the reading start while the next screen loads; the rest step back. */
-.choice {
-  position: relative;
-  overflow: hidden;
-}
-
-.choice.is-busy {
-  border-color: var(--primary);
-  background: var(--accent);
-  transform: scale(0.99);
-}
-
-.choice.is-busy::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  block-size: 3px;
-  background: var(--primary);
-  transform-origin: left center;
-  animation: choice-load 450ms var(--ease-out) both;
-}
-
-[dir='rtl'] .choice.is-busy::after {
-  transform-origin: right center;
-}
-
-@keyframes choice-load {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-.choice.is-busy .choice-icon {
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-
-.choice.is-busy .choice-end {
-  background: transparent;
-}
-
-.choice-spinner {
-  inline-size: 18px;
-  block-size: 18px;
-  border-width: 2px;
-  border-color: var(--secondary);
-  border-block-start-color: var(--primary);
-}
-
-.choice-list.is-pending .choice:not(.is-busy) {
-  opacity: 0.55;
-  pointer-events: none;
-  transition: opacity var(--motion-base);
-}
-
 /* Action buttons rise in one after another when a screen opens. */
 .action-bar > * {
   animation: rise var(--motion-base) var(--ease-out) backwards;
-  animation-delay: 120ms;
+  animation-delay: 0ms;
 }
 
 .action-bar > :nth-child(2) {
-  animation-delay: calc(120ms + var(--stagger));
+  animation-delay: var(--stagger);
 }
 
 .action-bar > :nth-child(n + 3) {
-  animation-delay: calc(120ms + 2 * var(--stagger));
+  animation-delay: calc(2 * var(--stagger));
 }
 
 @media (prefers-reduced-motion: reduce) {

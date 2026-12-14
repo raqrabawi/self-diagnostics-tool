@@ -58,8 +58,9 @@ export const sampleInvoices: Invoice[] = [
 
 export const sampleSpeed: SpeedSample = { downloadMbps: 26.76, uploadMbps: 14.3, latencyMs: 16, measured: false };
 
-export function createMockCatalog(opts: MockOptions = {}): CatalogService {
-  const wait = () => sleep(120 * (opts.speed ?? 1));
+export function createMockCatalog(_opts: MockOptions = {}): CatalogService {
+  // Catalog data is static, so no artificial delay: screens open straight away.
+  const wait = () => sleep(0);
   return {
     async listServices() {
       await wait();

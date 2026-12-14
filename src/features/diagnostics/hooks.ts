@@ -60,7 +60,7 @@ export function useDiagnosticRun(request: DiagnosticRequest | undefined, onCompl
           else if (event.type === 'speed') setState((s) => ({ ...s, speed: event.sample }));
           else if (event.type === 'complete') {
             // Let the 100% state render briefly before moving on.
-            await new Promise((r) => setTimeout(r, 400));
+            await new Promise((r) => setTimeout(r, 200));
             if (!controller.signal.aborted) completeRef.current(event.result);
           }
         }

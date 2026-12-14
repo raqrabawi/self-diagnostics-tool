@@ -185,6 +185,14 @@ components:
         reference: { type: string }
         billing: { type: object, properties: { pendingInvoices: { type: integer }, amountDue: { $ref: '#/components/schemas/Money' } } }
         speed: { $ref: '#/components/schemas/SpeedSample' }
+        checks:
+          description: What each check found, in the order they ran. The result card lists them and highlights the one with an issue.
+          type: array
+          items:
+            type: object
+            required: [id, outcome]
+            properties: { id: { $ref: '#/components/schemas/ScanCheckId' }, outcome: { type: string, enum: [clear, issue] } }
+        completedAt: { type: string, format: date-time, description: When the review finished; shown as the time on the result card. }
         actions: { type: array, items: { type: string, enum: [pay-invoice, view-invoices, site-visit, contact, finish] } }
         completedChecks: { type: integer }
         totalChecks: { type: integer }

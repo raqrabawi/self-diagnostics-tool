@@ -42,7 +42,12 @@ describe('mock services', () => {
     const events = await collect(services.diagnostics.run(request(issueId, service)));
     const last = events.at(-1)!;
     expect(last.type).toBe('complete');
-    if (last.type === 'complete') expect(last.result.kind).toBe(kind);
+    if (last.type === 'complete') {
+      expect(last.result.kind).toBe(kind);
+      // A found cause is flagged on exactly one check; a clear result flags none.
+      const flagged = last.result.checks?.filter((c) => c.outcome === 'issue') ?? [];
+      expect(flagged).toHaveLength(kind === 'no-issue' ? 0 : 1);
+    }
     expect(events.some((e) => e.type === 'progress' && e.percent === 100)).toBe(true);
   });
 

@@ -49,7 +49,7 @@ describe('App', () => {
     expect(start.disabled).toBe(false);
     // Tapping again undoes it.
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Done · tap to undo: Look at the router/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Undo: Look at the router/ }));
     });
     expect(screen.getByText('steps 2 / 3 done')).toBeTruthy();
   });
